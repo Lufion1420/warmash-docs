@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Launch argument `-loadpacklist <packlist.json>` runs a map from a file list without packing it, as written by the VS Code extension to `.build/packlist.json` (2026-11-28)
 - Effect packs (WarMash-only): a `.wmpack` file works like a read-only folder, so a path such as `Shot.wmpack\Shot.mdx` works in scripts and object data (2026-11-28)
 - Weather natives (WarMash-only, experimental): `WmsStartWeather` and `WmsStartWeatherCircle` start an effect over a rect or circle… (2026-11-28)
 - Weather effects play their `Weather.slk` ambient sound: one 2D loop per sound while an enabled effect is in the camera area, without fade (2026-11-28)
@@ -204,6 +205,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- JASS maps that call a 3.0.1 native missing from the game data's `common.j` (for example `BlzCreateItemWithSkin`) now load (2026-11-28)
+- Folder maps get a map checksum, used when creating an online game, instead of throwing an error (not run in game) (2026-11-28)
 - A texture path without an extension below a folder with a dot in its name now gets `.blp` appended instead of being cut at the folder's dot (2026-11-28)
 - Sound data rows whose key cell has no column index are now read, so the 1.29 wind sound `AmbientSoundTestWind` is found, also by `CreateSoundFromLabel`… (2026-11-28)
 - `GetSpell*` getters keep the event's values in `ForGroup`, `ForForce`, enumeration callbacks and filters, `TriggerExecute` and `TriggerEvaluate` (2026-11-27)
@@ -443,6 +446,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### WC3 compatibility
 
+- JASS maps get the bundled 3.0.1 native declarations their scripts lack, although Warcraft III 1.29 refuses such scripts (2026-11-28)
 - Weapon target masks are unverified against Reforged: a written mask without a target bit targets nothing, except that writing back the value just read changes… (2026-11-27)
 - Item field rules are unverified against Reforged: values survive drops, `BlzItemAddAbility` needs a carrier, ground items give no ability handle, out-of-range… (2026-11-27)
 - A model change (skin, morph, Polymorph) now keeps attached effects, buff art, held units, rally flag and lightning ends on the new model (2026-11-27)

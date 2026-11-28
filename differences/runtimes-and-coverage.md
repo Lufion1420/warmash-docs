@@ -35,8 +35,17 @@ JASS maps read `common.j` and `Blizzard.j` from the configured install (1.29 tod
 | `Preloader` | gap | After map start, resets JASS globals declared with an initial value back to that value. |
 | Integer literal with a leading zero (`010`) | bugfix | Read as octal (8), as in pjass; `08` and `09` stop the script with an error. |
 | Real literal with a leading zero (`05.5`, `00.5`, `08.5`) | bugfix | Read as a decimal real (5.5, 0.5, 8.5), as in pjass. |
-| Frame API natives in JASS maps | gap | Only if the install's `common.j` declares them. |
+| 3.0.1 natives the install's `common.j` lacks | deliberate | Declared for JASS maps; Warcraft III 1.29 refuses such scripts. |
+| 3.0.1 constants in JASS maps | gap | Still missing; only native declarations are added. |
+| Frame API natives in JASS maps | partial | Declared even if the install lacks them; newer frame constants stay missing. |
+| Script that fails to load | bugfix | The error names file and line; command-line starts exit with code 2. |
+| Runtime error in global initializers | unverified | Logs a warning; the map still starts. |
 | One-character rawcode (`'a'`) | unverified | Read as 0x61000000, not 97. |
+
+Details:
+
+- Added natives: one with engine code runs; one without returns null and logs one line.
+- A native or function of the same name in the map or game data wins. A native with an unknown type is not added.
 
 ## Map loading and data
 
@@ -73,4 +82,4 @@ Missing natives are not listed one by one. Stored-only and stub natives are in t
 
 Details:
 - Get the list: launch a Lua map and read the sorted `[lua] natives declared without implementation` list (the second one) in the newest `Logs/*.err.log` in the game's assets folder.
-- A stock JASS melee map: 261 missing (2026-11-27).
+- A stock JASS melee map: 261 missing (2026-11-27, before JASS maps got the 3.0.1 declarations).

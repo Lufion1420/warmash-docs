@@ -47,4 +47,4 @@ If a feature of your map does nothing, look for this line first.
 
 ## Reference versions
 
-Lua maps: Reforged 3.0.1, with the bundled 3.0.1 `common.j` and `blizzard.j`. JASS maps: patch 1.29, scripts read from the configured game install.
+Lua maps: Reforged 3.0.1, with the bundled 3.0.1 `common.j` and `blizzard.j`. JASS maps: patch 1.29, scripts read from the configured game install, plus 3.0.1 native declarations it lacks.

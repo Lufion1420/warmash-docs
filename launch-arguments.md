@@ -18,8 +18,17 @@ Inside `-Pargs`, paths must be absolute and contain no spaces (the string is spl
 | Argument | What it does |
 |---|---|
 | `-loadfile <map>` | Starts the map directly. |
+| `-loadpacklist <packlist.json>` | Starts a map from a file list, without packing; use instead of `-loadfile` (last one wins). |
 | `-window` | Starts windowed. |
 | `-nograb` | Does not catch the cursor (implied by `-qalog`). |
+
+Details:
+
+- `-loadpacklist`: a list of `[name, absolute source path]` pairs, as the VS Code extension writes to `.build/packlist.json`.
+- The list is the complete map (`war3map.w3i` required): unlisted files are not part of it; no `.w3x` is read or written.
+- Files are read when needed, so editing them during play changes what loads later.
+- A relative list path starts in `core/assets`; a broken list ends the game with exit code 2, naming it.
+- A command-line start that fails, for example on a JASS script error, ends the game with exit code 2.
 
 ## Loading
 

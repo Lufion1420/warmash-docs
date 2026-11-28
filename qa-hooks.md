@@ -21,7 +21,7 @@ nav_order: 5
 WarMashQaReport("local.player", tostring(GetPlayerId(GetLocalPlayer())))
 ```
 
-Most launch arguments below need `-qalog` and `-loadfile`. Full field lists are in the engine source (`QaStateLogger`).
+Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). Full field lists are in the engine source (`QaStateLogger`).
 
 ## Run control
 
@@ -30,7 +30,7 @@ Most launch arguments below need `-qalog` and `-loadfile`. Full field lists are 
 | `-qalog <file>` | JSON log of load, state and exit records; also counts script errors and missing natives. |
 | `-qaexit <seconds>` | Exits that long after the map has loaded. |
 | `-qaleave <seconds>` | Returns to the menu after that long and loads the map once more. |
-| `-qaleavecount <n>`, `-qaleavemap <map>` | Repeats the leave `n` times; restarts load `<map>`. |
+| `-qaleavecount <n>`, `-qaleavemap <map>` | Repeats the leave `n` times; restarts load `<map>`, which cannot be a packlist (exit code 2). |
 | `-qaquestdialog <gameSeconds>` | Opens the quest dialog once at that game time, as F9 does. |
 | `-qalua <file>[;<file>...]` | Runs Lua files in order in the map's VM; a failing file stops the rest. |
 | `-qajass <prefix>` | With `-qalog`: sets JASS global `<prefix>frame` each frame; logs string `<prefix>results` at exit. |
@@ -57,6 +57,8 @@ Most launch arguments below need `-qalog` and `-loadfile`. Full field lists are 
 | Field | What it holds |
 |---|---|
 | `exit.missingNatives`, `missingNativeCalls`, `stubNativeCalls` | Missing and stub natives with call counts. |
+| `map`, `mapStartFailed` | A packlist map shows as `packlist:<path>`; the event reports a map that could not start. |
+| `exit.missingNativesInjected`, `missingNativesInjectedNames` | JASS maps: unimplemented natives among the added 3.0.1 declarations, not in `missingNativesDeclared`. |
 | `exit.offThreadReads`, `blpAsync.deferredReads`, `soundAsync.deferredReads` | Archive reads done off the render thread, and reads deferred to workers. |
 | `exit.luaCaughtErrors`, `exit.luaCaughtErrorMessages` | Errors caught by `xpcall` handlers (up to 20 messages). |
 | `state.cursor.edgeScroll` | Edge-scroll counters: frames on the edge, scrolled or not (with reason), focus changes. |
