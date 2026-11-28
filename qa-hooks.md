@@ -31,6 +31,7 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `-qaexit <seconds>` | Exits that long after the map has loaded. |
 | `-qaleave <seconds>` | Returns to the menu after that long and loads the map once more. |
 | `-qaleavecount <n>`, `-qaleavemap <map>` | Repeats the leave `n` times; restarts load `<map>`, which cannot be a packlist (exit code 2). |
+| `-qamenupick <map>` | Picks `<map>` through the main menu and logs the result. Needs `-qalog`; ignored with `-loadfile` or `-loadpacklist`. |
 | `-qaquestdialog <gameSeconds>` | Opens the quest dialog once at that game time, as F9 does. |
 | `-qalua <file>[;<file>...]` | Runs Lua files in order in the map's VM; a failing file stops the rest. |
 | `-qajass <prefix>` | With `-qalog`: sets JASS global `<prefix>frame` each frame; logs string `<prefix>results` at exit. |

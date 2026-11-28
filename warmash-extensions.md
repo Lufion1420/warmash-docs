@@ -521,7 +521,12 @@ Fields that work today, per entry in `surfaces`:
 | `tracks.uv0Offset` | Moves the texture: `uv * scale + offset`. |
 | `tracks.uv0Scale` | Scales U and V separately from UV (0, 0); zero and negative values work. |
 
-Parsed but ignored for now: `normal` textures, `softDistance`, ribbon tracks, and the `glare` and `distortion` tracks. A surface with `pass` `distortion` is skipped entirely.
+Parsed but ignored for now: `softDistance`, ribbon tracks, and, on colour surfaces, `normal` textures and the `glare` and `distortion` tracks.
+
+Screen distortion (`pass` `distortion`, since 2026-11-29) is not drawn yet:
+
+- An accepted surface is read and its MDX layer is hidden, so nothing shows in its place.
+- A dropped surface, for example without a usable `.tga` `normal` texture, leaves its MDX layer drawing as authored.
 
 Details:
 - Tracks are `{"interp": "linear" or "step", "keys": [[ms, value...], ...]}`; `ms` is MDX time, ascending. Default `linear`.
