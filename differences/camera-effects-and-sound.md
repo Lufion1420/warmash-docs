@@ -104,6 +104,8 @@ Details:
 | 32-bit TGA with 0 alpha bits | unverified | The 4th byte is alpha if any pixel uses it. |
 | TGA above 8192x8192 | unverified | Rejected. |
 | JPEG BLP with an implausible size | deliberate | Decoded the old way; no visible difference. |
+| `.wmpack` asset paths | deliberate | Load from a WarMash [effect pack](../warmash-extensions.html#effect-packs-wmpack); Warcraft III cannot load packs. |
+| Texture path without extension, dot in a folder name | bugfix | `.blp` is appended; the folder's dot is no longer read as an extension. |
 
 ### Sound
 

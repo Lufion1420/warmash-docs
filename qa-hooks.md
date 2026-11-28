@@ -75,6 +75,7 @@ Most launch arguments below need `-qalog` and `-loadfile`. Full field lists are 
 | `loadCost.blpDecode` vs `loadDetail.blpMs` | With workers on, `blpDecode` is render-thread time only; `blpMs` sums all threads. `blpAsync.submitted` also counts UI and command-card icons. |
 | `assetLoadFailures` | Distinct missing asset paths, each counted once (not every load attempt). |
 | `state.mapTextures`, `groundTextures`, `exit.textureFailures` | Textures served from the map, ground tiles, failed paths. |
+| `state.wmpack` | Effect pack counters: packs opened, refused or missing; entries missing or unusable; bare paths; reads. |
 | `iconPreload` | Icon loading progress and frame cost. |
 
 ## Frames and HUD

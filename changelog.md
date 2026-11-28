@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Effect packs (WarMash-only): a `.wmpack` file works like a read-only folder, so a path such as `Shot.wmpack\Shot.mdx` works in scripts and object data (2026-11-28)
 - Weather natives (WarMash-only, experimental): `WmsStartWeather` and `WmsStartWeatherCircle` start an effect over a rect or circle… (2026-11-28)
 - Weather effects play their `Weather.slk` ambient sound: one 2D loop per sound while an enabled effect is in the camera area, without fade (2026-11-28)
 - Weather effects: `AddWeatherEffect`, `EnableWeatherEffect` and `RemoveWeatherEffect` now draw particles from `TerrainArt\Weather.slk` in Lua and JASS… (2026-11-28)
@@ -203,6 +204,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- A texture path without an extension below a folder with a dot in its name now gets `.blp` appended instead of being cut at the folder's dot (2026-11-28)
 - Sound data rows whose key cell has no column index are now read, so the 1.29 wind sound `AmbientSoundTestWind` is found, also by `CreateSoundFromLabel`… (2026-11-28)
 - `GetSpell*` getters keep the event's values in `ForGroup`, `ForForce`, enumeration callbacks and filters, `TriggerExecute` and `TriggerEvaluate` (2026-11-27)
 - Player colours: nil or out-of-range arguments to `SetPlayerColor`, `GetPlayerColor`, `ConvertPlayerColor`, `SetUnitColor` and `SetCinematicScene` no longer… (2026-11-27)

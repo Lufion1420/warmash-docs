@@ -593,6 +593,28 @@ Each entry in the root `ribbons` list changes one ribbon emitter. Since 2026-11-
 } ] }
 ```
 
+## Effect packs (`.wmpack`)
+
+A `.wmpack` file bundles models with their textures and sidecars, and works like a read-only folder in asset paths. Warcraft III cannot load it. Since 2026-11-28.
+
+| Topic | Rule |
+|---|---|
+| Path | `war3mapImported\Shot.wmpack\Shot.mdx` names entry `Shot.mdx` in that pack; write `\\` in Lua strings. |
+| Where it works | Script and object data paths: `AddSpecialEffect`, `Preload`, model art, icons, `BlzFrameSetTexture`. No new native. |
+| Contents | `.mdx` models, `.blp`, `.tga` and `.dds` textures, `.wmfx.json` sidecars, `meta.json`; no sounds. |
+| Entry names | Exact, ignoring letter case; `/` equals `\`. No `.blp` or `.dds` substitution inside a pack. |
+| Model name variants | The `.mdl` to `.mdx` swap and the `_portrait`, `_V0` and `_V1` variants still apply. |
+| No extension | A texture path asks for `.blp`, a model path for `.mdx`. |
+| Which file wins | A loose file at the exact full path wins over the pack entry. |
+| Finding the pack | Like any file, map before game data; packs with the same path are never merged. |
+| Textures and child models | A packed model looks in its own pack first, then in normal map and game data. |
+| Sidecar | A packed model reads `Shot.wmfx.json` only from its own pack, never a loose file. |
+| Team colour | Replaceable textures are never taken from the pack. |
+| Disabled icons | Not taken from the pack; ship the `DIS` file under `ReplaceableTextures\CommandButtonsDisabled\`. |
+| Path without an entry | `Shot.wmpack` alone loads nothing and logs one line. |
+| Errors | A missing or broken pack logs one `[wmpack]` line; a missing entry acts like a missing file. |
+| Packer | WarMash ships no packer for map authors. |
+
 ## Planned
 
 No further native is designed yet.
