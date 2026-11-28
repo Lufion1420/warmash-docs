@@ -68,7 +68,7 @@ Effects attached to a unit ignore position, orientation and alpha. Images are no
 
 | Native | Status | What differs |
 |---|---|---|
-| `AddWeatherEffect`, `EnableWeatherEffect` | partial | Draw particles from `TerrainArt\Weather.slk`; effects start disabled and play no ambient sound. |
+| `AddWeatherEffect`, `EnableWeatherEffect` | partial | Draw particles from `TerrainArt\Weather.slk` and play its ambient sound; effects start disabled. |
 | `RemoveWeatherEffect` | works | Clears the effect and its particles at once. |
 | `EnableWeatherEffect(e, false)` | unverified | No new particles; live ones finish. |
 | `AddWeatherEffect` with a null rect or unknown id | unverified | Returns nil and logs once; Reforged-only ids missing from the loaded data are unknown. |
@@ -76,11 +76,17 @@ Effects attached to a unit ignore position, orientation and alpha. Images are no
 | Weather look and density | unverified | Not measured; particles appear only near the camera target. |
 | Weather particle limit | deliberate | At most 20000 live particles in total; later effects get fewer. |
 | Animated weather textures | unverified | The last image of the animation is never shown. |
-| Weather over fog of war and black mask | unverified | Drawn on top of both. |
+| Weather over fog of war and black mask | unverified | Drawn on top of both; Warcraft III behavior is not confirmed. |
 | Hidden scenery in unexplored areas under weather | unverified | Shows as dark silhouettes against the particles. |
-| Weather during pause or changed game speed | unverified | Particles are not scaled by either; pause is untested in game. |
+| Weather during pause or changed game speed | gap | No game pause (`PauseGame` is a stub) or game-speed effect exists to scale weather. |
+| Weather ambient sound | unverified | One 2D loop per sound label while an enabled effect with intensity above 0 overlaps the camera area. |
 | Weather set in map or region settings | unverified | Not read; only the map script creates weather, as editor-generated scripts do. |
 | `GetHandleId` on weather effects | deliberate | Counts from 0x50000000; creating inside a `GetLocalPlayer` block shifts later weather ids on that client. |
+
+Details:
+
+- Weather ambient sound: volume comes from the sound data row; no fade, and overlapping effects are not louder.
+- [`WmsStopWeather`](../warmash-extensions.html) ends the effect's part in the sound at once.
 
 ### Models and textures
 
@@ -110,6 +116,7 @@ Effects attached to a unit ignore position, orientation and alpha. Images are no
 | `CreateSound` decoding | deliberate | The handle is valid at once and the file decodes in the background; a `StartSound` before that finishes plays a frame or so late. |
 | `TriggerWaitForSound`, `GetSoundDuration` on a decoding sound | deliberate | The wait still counts from `StartSound`; the duration call decodes the sound right away. |
 | `CreateSoundFromLabel` | deliberate | The file loads at the sound's first play. |
+| `CreateSoundFromLabel("AmbientSoundTestWind", ...)` | bugfix | The 1.29 wind sound row is now found; this call was not run. |
 | `SetSoundPosition` | partial | Used at the next start, not applied to a sound already playing. |
 | `SetSoundDistances` | partial | The minimum is the reference distance at the next start; the maximum is stored but not applied; 2D sounds ignore it. |
 | `SetSoundDistanceCutoff` | works | Applied at the next start; with stop-when-out-of-range on, a sound beyond the cutoff is not started. |

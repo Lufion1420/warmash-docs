@@ -11,6 +11,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Weather natives (WarMash-only, experimental): `WmsStartWeather` and `WmsStartWeatherCircle` start an effect over a rect or circle… (2026-11-28)
+- Weather effects play their `Weather.slk` ambient sound: one 2D loop per sound while an enabled effect is in the camera area, without fade (2026-11-28)
 - Weather effects: `AddWeatherEffect`, `EnableWeatherEffect` and `RemoveWeatherEffect` now draw particles from `TerrainArt\Weather.slk` in Lua and JASS… (2026-11-28)
 - Unit illusions (WarMash-only, experimental): `WmsCreateIllusion` makes an illusion of a unit with its own duration, damage factors and optional hit limit (2026-11-28)
 - 2D unit portraits (WarMash-only, experimental): `WmsSetUnitPortraitTexture`, `WmsSetUnitTypePortraitTexture`, `WmsSetUnitPortraitFlipbook` and… (2026-11-27)
@@ -201,6 +203,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- Sound data rows whose key cell has no column index are now read, so the 1.29 wind sound `AmbientSoundTestWind` is found, also by `CreateSoundFromLabel`… (2026-11-28)
 - `GetSpell*` getters keep the event's values in `ForGroup`, `ForForce`, enumeration callbacks and filters, `TriggerExecute` and `TriggerEvaluate` (2026-11-27)
 - Player colours: nil or out-of-range arguments to `SetPlayerColor`, `GetPlayerColor`, `ConvertPlayerColor`, `SetUnitColor` and `SetCinematicScene` no longer… (2026-11-27)
 - Starting a map by an absolute path or one that leaves a data folder (`-loadfile`) no longer logs path refusal warnings (2026-11-27)

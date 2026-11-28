@@ -109,6 +109,11 @@ Call `Wms` natives from `main()` or later; they are not available during `config
 | `WmsSetUnitPortraitFlipbook` | `(unit, string path, integer columns, integer rows, real framesPerSecond)` | Plays an image grid as a looping animation in this unit's portrait. | 2026-11-27 | experimental |
 | `WmsSetUnitTypePortraitFlipbook` | `(integer unitTypeId, string path, integer columns, integer rows, real framesPerSecond)` | Same for every unit of the type without its own image. | 2026-11-27 | experimental |
 | `WmsCreateIllusion` | `(player owner, unit source, real x, real y, real facing, real duration, real damageDealt, real damageTaken, integer hits) -> unit` | Creates an illusion of the source unit for the owner; nil if refused. | 2026-11-28 | experimental |
+| `WmsSetWeatherEffectIntensity` | `(weathereffect, real intensity)` | Multiplies the effect's spawn rate and particle limit (0 to 5, default 1); does not enable it. | 2026-11-28 | experimental |
+| `WmsGetWeatherEffectIntensity` | `(weathereffect) -> real` | The intensity; 0 for a null, removed or stopped effect. | 2026-11-28 | experimental |
+| `WmsStartWeather` | `(rect, integer id, real intensity) -> weathereffect` | Creates an enabled weather effect on the rect; null in the same cases as `AddWeatherEffect`. | 2026-11-28 | experimental |
+| `WmsStartWeatherCircle` | `(real x, real y, real radius, integer id, real intensity) -> weathereffect` | Creates an enabled effect whose particles start only inside the circle. | 2026-11-28 | experimental |
+| `WmsStopWeather` | `(weathereffect)` | Creates no new particles, lets live ones finish, then removes the effect. | 2026-11-28 | experimental |
 
 Details for ability interval events:
 - Passive abilities only (built-in passives, auras, ability-builder passives). Handlers use `GetTriggerUnit`, `GetTriggerPlayer`, `WmsGetEventAbilityId`, `WmsGetEventAbility`.
@@ -471,6 +476,13 @@ local t = CreateTrigger()
 TriggerRegisterPlayerUnitEvent(t, Player(0), WMS_EVENT_PLAYER_UNIT_COMBAT_LEAVE, nil)
 TriggerAddAction(t, function() print(GetTriggerUnit(), WmsGetCombatSourceUnit()) end)
 ```
+
+Details for weather:
+
+- Drawing and ambient sound only, in Lua and JASS; sound rules are on the [camera, effects and sound page](differences/camera-effects-and-sound.html).
+- Intensity is clamped to 0..5. The setter ignores NaN; the two start natives read NaN as 1. Lowering it removes no live particles.
+- `WmsStartWeatherCircle` returns null for a radius of 0 or less, a non-finite x, y or radius, or an unknown id.
+- From the `WmsStopWeather` call on, `EnableWeatherEffect` and `WmsSetWeatherEffectIntensity` are ignored for that effect.
 
 `Stability` is `experimental` (may change without notice) or `stable`.
 
