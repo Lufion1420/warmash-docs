@@ -30,6 +30,18 @@ Details:
 - A relative list path starts in `core/assets`; a broken list ends the game with exit code 2, naming it.
 - A command-line start that fails, for example on a JASS script error, ends the game with exit code 2.
 
+## Exit codes
+
+For tools that start the game and check how it ended.
+
+| Exit code | How the game ended |
+|---|---|
+| `-1` | Normal close. |
+| `1` | The main (render) loop crashed; the stack trace goes to the error log (console with `-nolog`). |
+| `2` | A map could not start from the command line. |
+
+A network or worker thread that dies does not end the game.
+
 ## Loading
 
 These change when assets load, not what a script observes.

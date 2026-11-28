@@ -205,6 +205,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- A crash of the main (render) loop now ends the game with exit code 1, instead of exit code 0 or a process left running (2026-11-28)
 - JASS maps that call a 3.0.1 native missing from the game data's `common.j` (for example `BlzCreateItemWithSkin`) now load (2026-11-28)
 - Folder maps get a map checksum, used when creating an online game, instead of throwing an error (not run in game) (2026-11-28)
 - A texture path without an extension below a folder with a dot in its name now gets `.blp` appended instead of being cut at the folder's dot (2026-11-28)
