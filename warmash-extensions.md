@@ -523,10 +523,7 @@ Fields that work today, per entry in `surfaces`:
 
 Parsed but ignored for now: `softDistance`, ribbon tracks, and, on colour surfaces, `normal` textures and the `glare` and `distortion` tracks.
 
-Screen distortion (`pass` `distortion`, since 2026-11-29) is not drawn yet:
-
-- An accepted surface is read and its MDX layer is hidden, so nothing shows in its place.
-- A dropped surface, for example without a usable `.tga` `normal` texture, leaves its MDX layer drawing as authored.
+Surfaces with `pass` `distortion` are covered under "Screen distortion" below.
 
 Details:
 - Tracks are `{"interp": "linear" or "step", "keys": [[ms, value...], ...]}`; `ms` is MDX time, ascending. Default `linear`.
@@ -570,6 +567,30 @@ A is the `color0` (or MDX) sample, B the `color1` sample, r1 is `weight0`, r2 is
 - Use straight (not premultiplied) alpha, and a unique base name.
 - On additive layers using `combine` or `alphaRef`, also override `color0` with a straight-alpha texture.
 - Without OpenGL 3 sampler objects, or if the shaders fail to compile: one log line, no `color1`.
+
+### Screen distortion
+
+A surface with `"pass": "distortion"` bends the picture behind its mesh. Since 2026-11-29.
+
+| Field | Effect |
+|---|---|
+| `textures` with `role` `normal` | Required, `.tga` only: R shifts x, G shifts y, A masks. |
+| `distortion`, `tracks.distortion` | Strength as a fraction of the world view, default 0; the track wins. |
+| `normal0Scale`, `normal1Scale`, `maskScale` | `[u, v]` tiling of both normal lookups and the mask; the second swaps U and V. |
+| `normal0Offset`, `normal1Offset`, `maskOffset` | `[u, v]` offsets, also as `tracks`; the track wins. |
+| `maskUvSet` | UV set of the mask, 0 (default) or 1. |
+| `vertexColor` | R scales the strength, A is the blend weight. |
+| `tracks.opacity` | Scales the strength, 0 to 1; replaces the layer alpha. |
+| `twoSided`, `hideOtherLayers` | As on colour surfaces. |
+
+- Bent: terrain, cliffs, water and opaque draws. Translucent draws, particles and ribbons stay sharp on top.
+- Only the world view shows it, not portraits, UI models or the minimap. Distortion surfaces never bend each other.
+- An accepted surface's MDX layer is not drawn; another surface's `hideOtherLayers` does not hide the distortion.
+- A dropped surface, for example without a usable normal texture, leaves its MDX layer drawing as authored.
+- Make that MDX layer invisible (Blend, alpha 0 texture, no depth write), since Warcraft III shows it.
+- At most 32 distortion surfaces per model; HD materials draw none.
+- Launch argument `-nodistortion` draws none; accepted layers stay hidden.
+- Without OpenGL 3 sampler objects, with a multisampled window or after a failed colour copy or shader build, none are drawn.
 
 ### Ribbons (`ribbons`)
 

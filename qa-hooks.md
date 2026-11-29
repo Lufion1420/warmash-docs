@@ -79,6 +79,7 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `assetLoadFailures` | Distinct missing asset paths, each counted once (not every load attempt). |
 | `state.mapTextures`, `groundTextures`, `exit.textureFailures` | Textures served from the map, ground tiles, failed paths. |
 | `state.wmpack` | Effect pack counters: packs opened, refused or missing; entries missing or unusable; bare paths; reads. |
+| `state.distortion` | Screen distortion: enabled or off, depth rejection, frames copied, surfaces drawn, copy errors. |
 | `iconPreload` | Icon loading progress and frame cost. |
 
 ## Frames and HUD
@@ -142,6 +143,9 @@ Runs with `-qamem`, `-qadsverify` or `-qablpverify` are slow: never use them for
 | `WarMashQaDnc()` | State of the day and night light models (JSON). |
 | `WarMashQaModelInfo(path)`, `WarMashQaEffectCandidates()` | Model contents and preload candidates (JSON). |
 | `WarMashQaWmfxInfo(pathSuffix)` | Load counts of a `.wmfx.json` sidecar (JSON); `{}` if none was read. |
+| `WarMashQaDistortionCompare(tag[, boxes[, "nodepth"]])` | Draws a frame without and with screen distortion; stores differences and per-box shift as `dc.<tag>.*`. |
+| `WarMashQaDistortionSet(on)` | Switches screen distortion on or off during the run. |
+| `WarMashQaDistortionInfo()` | The `state.distortion` counters now (JSON). |
 | `WarMashQaResult(key)` | A stored QA result, such as a pixel-read value, as text; nil if not set. |
 | `-qaperf`, `WarMashQaPerfBegin`, `WarMashQaPerfEnd`, `WarMashQaPerfFrames`, `WarMashQaPerfSnapshot` | Frame profiler and measuring windows. |
 | `-qanovsync` | Turns vsync and the 60 fps cap off. |

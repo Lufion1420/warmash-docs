@@ -68,6 +68,7 @@ Not needed for normal play.
 |---|---|
 | `-Dwarmash.noEmitterBatch=true` | Turns the merging of additive particle emitters off. |
 | `-Dwarmash.noEmitterGlCache=true` | Turns the emitter GL-call cache off. |
+| `-nodistortion` | Draws no sidecar screen distortion; accepted distortion layers stay hidden. |
 | `-qahealthbars on` or `-qahealthbars off` | Overrides "Always show Health Bars" for one run; the saved setting stays. |
 | `-qacamfield <s> <field> <value>` | At game second `s`, sets a camera field (for example `FARZ`); repeatable. |
 
