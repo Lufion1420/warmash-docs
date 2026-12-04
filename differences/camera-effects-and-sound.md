@@ -96,7 +96,7 @@ Details:
 | MDX texture wrap flags | bugfix | Applied per model; one model no longer changes another. |
 | MDX texture animation id out of range | unverified | Ignored instead of failing the model. |
 | MDX texture animation scale | unverified | U scales with the key's x, V with its y. |
-| Skinned MDX v1400+ models | gap | Bone weights ignored (deformed or invisible); many stock v1800 models still fail to load. |
+| Skinned MDX v1400+ models | partial | Bone weights now work; Reforged HD materials draw diffuse texture only, and many stock v1800 models fail to load. |
 | `Preload` with a model path | bugfix | Loads the model for `AddSpecialEffect`. |
 | Effect model preload at map load | deliberate | Model paths in the script are loaded during the loading screen; `-nopreloadfx` turns it off. |
 | Ribbon with no visibility key in the animation | unverified | Does not emit. |

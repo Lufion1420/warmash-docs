@@ -215,6 +215,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 - Camera angle of attack exactly 270 (`CAMERA_FIELD_ANGLE_OF_ATTACK`): billboards and particle quads are no longer drawn at half size, and view-angle effects are… (2026-12-04)
 - Skinned MDX v1400+ models are no longer rejected for their `SKIN` chunk (2026-12-04)
+- Models with a `SKIN` chunk (MDX v1100+) without a Reforged HD shader now draw with their bone weights (2026-12-04)
 - Protected maps: a `.wmmap` that is not a protected map (renamed archive, folder, short file, unencrypted pack) is now refused (2026-12-04)
 - A protected `.wmmap` can be replaced after its preview or after leaving the game (still held while a game runs) (2026-12-03)
 - A crash of the main (render) loop now ends the game with exit code 1, instead of exit code 0 or a process left running (2026-11-28)
