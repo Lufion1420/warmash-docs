@@ -146,6 +146,8 @@ Runs with `-qamem`, `-qadsverify` or `-qablpverify` are slow: never use them for
 | `WarMashQaDnc()` | State of the day and night light models (JSON). |
 | `WarMashQaModelInfo(path)`, `WarMashQaEffectCandidates()` | Model contents and preload candidates (JSON). |
 | `WarMashQaWmfxInfo(pathSuffix)` | Load counts of a `.wmfx.json` sidecar (JSON); `{}` if none was read. |
+| `WarMashQaScreenColorSet(on)` | Turns grey or negative sphere drawing on or off for this map. |
+| `WarMashQaScreenColorInfo()` | Draw counters (JSON), as `state.screenColor` in `-qalog`. |
 | `WarMashQaDistortionCompare(tag[, boxes[, "nodepth"]])` | Draws a frame without and with screen distortion; stores differences and per-box shift as `dc.<tag>.*`. |
 | `WarMashQaDistortionSet(on)` | Switches screen distortion on or off during the run. |
 | `WarMashQaDistortionInfo()` | The `state.distortion` counters now (JSON). |

@@ -11,6 +11,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Model effect sidecar (WarMash-only, experimental): surface field `keepColor` keeps a translucent colour layer coloured inside `screenColor` spheres (2026-12-04)
+- Model effect sidecar (WarMash-only, experimental): `pass` `screenColor` surfaces now draw grey, negative or grey-negative spheres over the world, translucents… (2026-12-04)
 - Protected mods (WarMash-only): a `warsmash.ini` `[DataSources]` entry with `Type=Protected` loads a protected mod file, verified in full at startup, without a… (2026-12-04)
 - Protected maps (WarMash-only): the Custom Games browser lists `.wmmap` files and shows who signed them (2026-12-04)
 - Protected maps (WarMash-only, first step): `-loadfile <path>.wmmap` opens a map signed with the test engine key, in development builds only (2026-12-03)
@@ -211,6 +213,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- Camera angle of attack exactly 270 (`CAMERA_FIELD_ANGLE_OF_ATTACK`): billboards and particle quads are no longer drawn at half size, and view-angle effects are… (2026-12-04)
+- Skinned MDX v1400+ models are no longer rejected for their `SKIN` chunk (2026-12-04)
 - Protected maps: a `.wmmap` that is not a protected map (renamed archive, folder, short file, unencrypted pack) is now refused (2026-12-04)
 - A protected `.wmmap` can be replaced after its preview or after leaving the game (still held while a game runs) (2026-12-03)
 - A crash of the main (render) loop now ends the game with exit code 1, instead of exit code 0 or a process left running (2026-11-28)

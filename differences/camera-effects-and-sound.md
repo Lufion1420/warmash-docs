@@ -13,6 +13,7 @@ parent: Differences from Warcraft III
 |---|---|---|
 | Camera setup field slots 7 to 13 | gap | Accepted and ignored. |
 | `SetCameraField`, `AdjustCameraField` | unverified | Interpolated over the duration; Insert and Delete drop the script values. |
+| `CAMERA_FIELD_ANGLE_OF_ATTACK` at exactly 270 | bugfix | Billboards and particle quads draw at full size, not half; view-angle effects are corrected. |
 | `CAMERA_FIELD_ROLL` and the local pitch, yaw and roll fields | stored-only | The view does not change. |
 | `GetCameraField` | unverified | Radians for angles. |
 | `GetCameraEyePositionX/Y/Z/Loc`, `GetCameraTargetPositionX/Y/Z/Loc` | unverified | Implemented. |
@@ -95,6 +96,7 @@ Details:
 | MDX texture wrap flags | bugfix | Applied per model; one model no longer changes another. |
 | MDX texture animation id out of range | unverified | Ignored instead of failing the model. |
 | MDX texture animation scale | unverified | U scales with the key's x, V with its y. |
+| Skinned MDX v1400+ models | gap | Bone weights ignored (deformed or invisible); many stock v1800 models still fail to load. |
 | `Preload` with a model path | bugfix | Loads the model for `AddSpecialEffect`. |
 | Effect model preload at map load | deliberate | Model paths in the script are loaded during the loading screen; `-nopreloadfx` turns it off. |
 | Ribbon with no visibility key in the animation | unverified | Does not emit. |

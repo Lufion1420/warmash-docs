@@ -505,6 +505,7 @@ Fields that work today, per entry in `surfaces`:
 | Field | Effect (a missing field keeps the MDX value) |
 |---|---|
 | `hideOtherLayers` | Draws no other layer of this geoset's material, on this geoset only. |
+| `keepColor` | Boolean, default false: a translucent layer stays coloured inside `screenColor` spheres. Since 2026-12-04. |
 | `twoSided`, `depthTest`, `depthWrite`, `unshaded`, `unfogged` | Booleans that override the layer flags. |
 | `textures` with `role` `color0` | Replaces the layer texture; takes `path`, `uvSet` (default 0), `wrapU`, `wrapV`. |
 | `textures` with `role` `color1` | Second texture, combined with the colour texture in one pass; same entry keys as `color0`. |
@@ -523,7 +524,7 @@ Fields that work today, per entry in `surfaces`:
 
 Parsed but ignored for now: `softDistance`, ribbon tracks, and, on colour surfaces, `normal` textures and the `glare` and `distortion` tracks.
 
-Surfaces with `pass` `distortion` are covered under "Screen distortion" below.
+Surfaces with `pass` `distortion` are covered under "Screen distortion" below, `pass` `screenColor` under "Screen colour".
 
 Details:
 - Tracks are `{"interp": "linear" or "step", "keys": [[ms, value...], ...]}`; `ms` is MDX time, ascending. Default `linear`.
@@ -591,6 +592,39 @@ A surface with `"pass": "distortion"` bends the picture behind its mesh. Since 2
 - At most 32 distortion surfaces per model; HD materials draw none.
 - Launch argument `-nodistortion` draws none; accepted layers stay hidden.
 - Without OpenGL 3 sampler objects, with a multisampled window or after a failed colour copy or shader build, none are drawn.
+
+### Screen colour (`screenColor`)
+
+A surface with `"pass": "screenColor"` turns what is seen through its mesh grey, negative or both. Since 2026-12-04; only partly tested in game.
+
+| Field | Accepted values |
+|---|---|
+| `mode` | `grey` (default, also `gray`), `negative` or `greyNegative`. |
+| `amount`, `tracks.amount` | 0 to 1, default 1. |
+| `tint`, `tracks.tint` | `[r, g, b]`, each 0 or more, default `[1, 1, 1]`. |
+| `edgeSoftness` | 0 to 1, default 0. |
+| `vertexColor`, `tracks.opacity` | As on other surfaces. |
+| `hideOtherLayers` | As on colour surfaces. |
+
+- Greys the world including translucents, particles and ribbons; weather stays coloured. World view only.
+- Translucents in front of the sphere, inside its outline, usually turn grey too. Opaque objects in front stay coloured.
+- `keepColor` on a translucent colour layer keeps that layer's own colour; see below. The look is not yet accepted.
+- With the camera inside, the view through the wall is affected. Instances with such a surface are never culled.
+- Launch argument `-noscreencolor` draws none.
+- An accepted surface's MDX layer is not drawn. A dropped surface leaves its layer drawing as authored.
+- At most 32 `screenColor` surfaces per model; HD materials draw none.
+- Make that MDX layer invisible (Blend, alpha 0 texture, no depth write), since Warcraft III shows it.
+
+#### Staying coloured (`keepColor`)
+
+Set `"keepColor": true` on the colour surface of the layer to exempt. Warcraft III has no such field.
+
+| Topic | Rule |
+|---|---|
+| Effect | The layer keeps its own colour inside every sphere; what shows through it still changes. |
+| Draw order | Drawn after the spheres, so translucents in front of it appear behind it. Opaque objects still hide it. |
+| No effect | Opaque layers (filter None or Transparent), HD materials, particles, ribbons (also `ribbons` entries). |
+| One log line each | Non-boolean value, opaque layer, `distortion` or `screenColor` surface, HD geoset. |
 
 ### Ribbons (`ribbons`)
 
