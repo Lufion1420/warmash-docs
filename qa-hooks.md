@@ -32,6 +32,9 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `-qaleave <seconds>` | Returns to the menu after that long and loads the map once more. |
 | `-qaleavecount <n>`, `-qaleavemap <map>` | Repeats the leave `n` times; restarts load `<map>`, which cannot be a packlist (exit code 2). |
 | `-qamenupick <map>` | Picks `<map>` through the main menu and logs the result. Needs `-qalog`; ignored with `-loadfile` or `-loadpacklist`. |
+| `-qamapreread <seconds>` | Reads a protected map again once, that long after load. Needs `-qalog`, and `-loadfile` or `-qamenupick`. |
+| `-qatrust accept`, `-qatrust refuse` | Answers the different-key confirmation; needs `-qalog`. Without it such a start exits with code 2. |
+| `-qatrust ask-accept`, `-qatrust ask-cancel` | Shows that dialog, resizes the window, then presses the button twice; logs `trustDialog` events. Needs `-qalog`. |
 | `-qaquestdialog <gameSeconds>` | Opens the quest dialog once at that game time, as F9 does. |
 | `-qalua <file>[;<file>...]` | Runs Lua files in order in the map's VM; a failing file stops the rest. |
 | `-qajass <prefix>` | With `-qalog`: sets JASS global `<prefix>frame` each frame; logs string `<prefix>results` at exit. |

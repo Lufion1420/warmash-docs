@@ -11,6 +11,11 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Protected mods (WarMash-only): a `warsmash.ini` `[DataSources]` entry with `Type=Protected` loads a protected mod file, verified in full at startup, without a… (2026-12-04)
+- Protected maps (WarMash-only): the Custom Games browser lists `.wmmap` files and shows who signed them (2026-12-04)
+- Protected maps (WarMash-only, first step): `-loadfile <path>.wmmap` opens a map signed with the test engine key, in development builds only (2026-12-03)
+- Protected maps: a file damaged or replaced during play ends the game with one message (command-line start: exit code 2) (2026-12-03)
+- Java system property `-Dwarmash.home=<folder>`: the game finds its own files…
 - Model effect sidecar (WarMash-only, experimental): `pass` `distortion` surfaces now bend the world behind them (before: the layer drew as authored) (2026-11-29)
 - Launch argument `-loadpacklist <packlist.json>` runs a map from a file list without packing it, as written by the VS Code extension to `.build/packlist.json` (2026-11-28)
 - Effect packs (WarMash-only): a `.wmpack` file works like a read-only folder, so a path such as `Shot.wmpack\Shot.mdx` works in scripts and object data (2026-11-28)
@@ -206,6 +211,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- Protected maps: a `.wmmap` that is not a protected map (renamed archive, folder, short file, unencrypted pack) is now refused (2026-12-04)
+- A protected `.wmmap` can be replaced after its preview or after leaving the game (still held while a game runs) (2026-12-03)
 - A crash of the main (render) loop now ends the game with exit code 1, instead of exit code 0 or a process left running (2026-11-28)
 - JASS maps that call a 3.0.1 native missing from the game data's `common.j` (for example `BlzCreateItemWithSkin`) now load (2026-11-28)
 - Folder maps get a map checksum, used when creating an online game, instead of throwing an error (not run in game) (2026-11-28)

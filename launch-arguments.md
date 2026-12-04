@@ -24,11 +24,56 @@ Inside `-Pargs`, paths must be absolute and contain no spaces (the string is spl
 
 Details:
 
+- `-loadfile` and the Custom Games browser open protected `.wmmap` maps signed with the test engine key (development builds only).
+- A `.wmmap` that is not a protected map (such as a renamed archive or a folder) is refused.
+- A damaged or changed protected map exits with code 2: `Cannot start the map from <path>: Protected map <path>: <reason> (<code>)`.
+- A protected map damaged or replaced during play is left with one message; a command-line start exits with code 2.
+- The map preview and loading screen show the signer name (self-declared) and key fingerprint of a protected map.
+- The signing key is remembered per project id once the map has loaded (trust on first use).
+- A different key for a known project id asks `Trust New Key` or `Cancel`; cancelling a command-line start exits with code 2.
+- Menu clicks are ignored for 500 ms after that dialog closes.
 - `-loadpacklist`: a list of `[name, absolute source path]` pairs, as the VS Code extension writes to `.build/packlist.json`.
 - The list is the complete map (`war3map.w3i` required): unlisted files are not part of it; no `.w3x` is read or written.
 - Files are read when needed, so editing them during play changes what loads later.
 - A relative list path starts in `core/assets`; a broken list ends the game with exit code 2, naming it.
 - A command-line start that fails, for example on a JASS script error, ends the game with exit code 2.
+
+## Home folder
+
+| Setting | What it does |
+|---|---|
+| `-Dwarmash.home=<folder>` | Java system property: the game finds its own files in this folder instead of the working directory. |
+
+Details:
+
+- Covers the default `warsmash.ini`, `Logs`, icons, `abilityBehaviors`, UI files and relative `[DataSources]` paths, also from an `-ini` file.
+- Paths for `-ini`, `-loadfile`, `-loadpacklist` and `-qa...` arguments still start in the working directory.
+- An empty value counts as not set. A missing folder, or a file, prints one error line and exits with code 2.
+- Every start prints `WarMash home: <absolute folder>, max heap: <MB> MB`, also without the property.
+
+## Trusted signing keys
+
+| Setting | What it does |
+|---|---|
+| `-Dwarmash.trustStore=<file>` | Java system property: keeps the keys of protected maps in this file. |
+
+Details:
+
+- Without it the file is `%APPDATA%\WarMash\protection-trust.json`.
+- A file that cannot be read counts as empty and is not overwritten.
+
+## Protected mods
+
+| Setting | What it does |
+|---|---|
+| `Type<NN>=Protected` with `Path<NN>=<file>` | `warsmash.ini` `[DataSources]` entry: loads a protected mod file as game data. WarMash only. |
+
+Details:
+
+- Every entry is verified at startup. Only mods signed with the test engine key open, in development builds only.
+- A missing, wrong-kind, tampered, unknown-key or unusable file prints one line and exits with code 2.
+- A mod that cannot be read later, in the menu or in a game, also ends the process that way.
+- Mods have no trust prompt.
 
 ## Exit codes
 
@@ -38,7 +83,7 @@ For tools that start the game and check how it ended.
 |---|---|
 | `-1` | Normal close. |
 | `1` | The main (render) loop crashed; the stack trace goes to the error log (console with `-nolog`). |
-| `2` | A map could not start from the command line. |
+| `2` | A map could not start from the command line, the `warmash.home` folder is unusable, or a protected mod failed. |
 
 A network or worker thread that dies does not end the game.
 

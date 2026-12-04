@@ -54,6 +54,8 @@ A map with `war3map.lua` is a Lua map. Data a non-melee map does not override co
 | Native | Status | What differs |
 |---|---|---|
 | Lua or JASS | unverified | Lua when the archive contains `war3map.lua`. |
+| Protected map unreadable during play | deliberate | A damaged or replaced `.wmmap` ends the game with one message; Warcraft III has no equivalent. |
+| Protected mod data source | deliberate | `warsmash.ini` can load a [protected mod](../launch-arguments.html#protected-mods); a refused or unreadable one ends WarMash. |
 | `JASS_FILE_LIST` extras for Lua maps | gap | Ignored. |
 | Lua maps' `common.j`, `blizzard.j` | deliberate | Bundled 3.0.1 copies, whatever the install. |
 | Stock balance data for non-melee maps | deliberate | 1.29 values (Tavern sells 5 heroes, Ensnare 12 s), not Reforged's. |
