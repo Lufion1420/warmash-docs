@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): mana cost reduction, attack range, cast range, XP gain and gold bounty stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): spell life steal, healing received and tenacity stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): miss chance, damage block, damage reduction and spell power stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): life steal and cooldown reduction stat bonuses (`WMS_STAT_LIFE_STEAL`, `WMS_STAT_COOLDOWN_REDUCTION`) (2026-12-07)

@@ -150,7 +150,7 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsGetBonusAmount`, `WmsIsBonusPercent`, `WmsGetBonusStat`, `WmsGetBonusUnit`, `WmsGetBonusSource`, `WmsGetBonusRemainingSeconds` | `(integer bonusId) -> real, boolean, integer, unit, string, real` | Reads one bonus; remaining seconds are -1 for a permanent one. | 2026-12-07 | experimental |
 | `WmsGetUnitStatBase` / `WmsGetUnitStatBonus` / `WmsGetUnitStatValue` | `(unit whichUnit, integer stat) -> real` | The percent base, value minus base, and the current value. | 2026-12-07 | experimental |
 | `WmsGetUnitBonusCount` / `WmsGetUnitBonusAt` | `(unit whichUnit) -> integer` / `(unit whichUnit, integer zeroBasedIndex) -> integer` | Counts the bonuses; returns the id at a position, oldest first. | 2026-12-07 | experimental |
-| `WMS_STAT_*` | `integer` 1 to 25 | The stat kinds, listed below. | 2026-12-07 | experimental |
+| `WMS_STAT_*` | `integer` 1 to 30 | The stat kinds, listed below. | 2026-12-07 | experimental |
 | `WmsIsEventDamageCritical` | `() -> boolean` | In a DAMAGED event: this hit was a critical from a stat bonus. | 2026-12-07 | experimental |
 
 Details for stat bonuses:
@@ -161,6 +161,7 @@ Details for stat bonuses:
 - 19 to 22, flat only: `MISS_CHANCE`, `DAMAGE_BLOCK` (life points), `DAMAGE_REDUCTION`, `SPELL_POWER`; the others are whole percent. Their stat value counts only `Wms` bonuses.
 - 23 and 24, flat only, whole percent: `SPELL_LIFE_STEAL`, `HEALING_RECEIVED`. Their stat value counts only `Wms` bonuses.
 - 25, flat only, whole percent: `TENACITY`. Its stat value counts only `Wms` bonuses.
+- 26 to 30, flat only: `MANA_COST_REDUCTION`, `ATTACK_RANGE`, `CAST_RANGE`, `XP_GAIN`, `GOLD_BOUNTY`; ranges are distance units, the others percent. Their stat value counts only `Wms` bonuses.
 - Tenacity (of the unit under crowd control): bonuses multiply (20 and 20 = 36); negative lengthens, at most 1000 times; 100 still lands for one tick.
 - Tenacity shortens timed `Wms` crowd control and timed hostile buffs that stun, slow, root, silence, sleep, disarm or cripple (the whole buff), with any buff id.
 - Hostile: engine stuns, Thunder Clap slows, Ensnare, Polymorph; ability-builder buffs on non-allies; else buffs classed negative. Never an ability-builder buff on its own caster, or `Wms` crowd control whose source is the unit itself.
@@ -187,6 +188,14 @@ Details for stat bonuses:
 - Resistance reduces spell and magic attack types, at most 100; a negative total amplifies.
 - Criticals: auto attack hits on enemy non-buildings only (never a miss or `UnitDamageTarget`), applied after shields, reductions and block. Needs chance and damage above 0.
 - Evasion rolls only for the primary target, not splash or cleave; no attack is marked never-miss.
+- Mana cost reduction: spells and item abilities, also per-second drains. Bonuses multiply (20 and 20 = 36); negative raises the cost.
+- The command card shows the reduced cost; `BlzGetAbilityManaCost` and `BlzGetUnitAbilityManaCost` stay base. `SetUnitState`, burn by others and training costs are unchanged.
+- Attack range: ranged attacks only; melee gets no bonus. Bonuses add, range at least 16; a positive total also widens auto-acquire.
+- Cast range: target and point spells, items included. Bonuses add, range at least 0. Areas, auras, projectile travel, harvest, repair and item handling are unchanged.
+- Cast range also leaves Eat Tree, Entangle Gold Mine and partner abilities unchanged. An acquire range of 0 stays 0.
+- Weapon field, acquire range and cast range getters return base values.
+- XP gain: heroes only, from kills; each receiving hero uses its own bonus. Not `AddHeroXP`, `SetHeroXP`, `SetHeroLevel` or tomes. Total at least -100.
+- Gold bounty: the killer's bonus, rounded down, total at least -100. A removed killer gets the base bounty; lumber bounty is unchanged.
 
 ```lua
 local id = WmsUnitAddBonusPercent(u, WMS_STAT_ATTACK_SPEED, 25.0, 10.0, "haste")
