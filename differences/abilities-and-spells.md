@@ -131,6 +131,7 @@ Details:
 | Cripple (`Acri`), Drunken Haze (`ANdh`) | works | Implemented; Drunken Haze `Nsi1` is a bit mask (1 melee, 2 ranged, 4 special, 8 spells). |
 | Drunken Haze overlapping | gap | Two from the same caster: the disarm ends when the first expires. |
 | Cleave (`ANca`) | unverified | Melee only; each unit in the area takes the full factor and no attack event fires. |
+| Cleave (`ANca`) target removed in a damage handler | bugfix | A splash target removed by a damage handler is no longer damaged. |
 | Item sight bonus (`AIsi`) | unverified | Raises sight while carried; the sight field reads the value without it. |
 | Spell damage reduction (`AIsr`) | unverified | Reduces `ATTACK_TYPE_NORMAL` and `ATTACK_TYPE_MAGIC` damage. |
 | `Aclf`, `Aprg`, `AEer` | gap | Do nothing: no engine class yet. |

@@ -150,7 +150,7 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsGetBonusAmount`, `WmsIsBonusPercent`, `WmsGetBonusStat`, `WmsGetBonusUnit`, `WmsGetBonusSource`, `WmsGetBonusRemainingSeconds` | `(integer bonusId) -> real, boolean, integer, unit, string, real` | Reads one bonus; remaining seconds are -1 for a permanent one. | 2026-12-07 | experimental |
 | `WmsGetUnitStatBase` / `WmsGetUnitStatBonus` / `WmsGetUnitStatValue` | `(unit whichUnit, integer stat) -> real` | The percent base, value minus base, and the current value. | 2026-12-07 | experimental |
 | `WmsGetUnitBonusCount` / `WmsGetUnitBonusAt` | `(unit whichUnit) -> integer` / `(unit whichUnit, integer zeroBasedIndex) -> integer` | Counts the bonuses; returns the id at a position, oldest first. | 2026-12-07 | experimental |
-| `WMS_STAT_*` | `integer` 1 to 30 | The stat kinds, listed below. | 2026-12-07 | experimental |
+| `WMS_STAT_*` | `integer` 1 to 32 | The stat kinds, listed below. | 2026-12-07 | experimental |
 | `WmsIsEventDamageCritical` | `() -> boolean` | In a DAMAGED event: this hit was a critical from a stat bonus. | 2026-12-07 | experimental |
 
 Details for stat bonuses:
@@ -162,6 +162,10 @@ Details for stat bonuses:
 - 23 and 24, flat only, whole percent: `SPELL_LIFE_STEAL`, `HEALING_RECEIVED`. Their stat value counts only `Wms` bonuses.
 - 25, flat only, whole percent: `TENACITY`. Its stat value counts only `Wms` bonuses.
 - 26 to 30, flat only: `MANA_COST_REDUCTION`, `ATTACK_RANGE`, `CAST_RANGE`, `XP_GAIN`, `GOLD_BOUNTY`; ranges are distance units, the others percent. Their stat value counts only `Wms` bonuses.
+- 31 and 32, flat only: `CLEAVE` (percent), `CLEAVE_RADIUS` (distance units, base 200). `CLEAVE` counts only `Wms` bonuses; the radius value is the whole radius.
+- Cleave: the unit's own melee attacks that hit a unit; enemies near the attacked unit that the attack may target. Not the attacked unit, allies or illusion attackers.
+- Cleave takes its percent of the damage dealt, after the attacked unit's armor; each splash target's armor and attack-type ratio reduce it again.
+- Cleave splash is not an attack: no further cleave, critical, life steal or spell power. Bonuses add, total at least 0; it stacks with Cleaving Attack.
 - Tenacity (of the unit under crowd control): bonuses multiply (20 and 20 = 36); negative lengthens, at most 1000 times; 100 still lands for one tick.
 - Tenacity shortens timed `Wms` crowd control and timed hostile buffs that stun, slow, root, silence, sleep, disarm or cripple (the whole buff), with any buff id.
 - Hostile: engine stuns, Thunder Clap slows, Ensnare, Polymorph; ability-builder buffs on non-allies; else buffs classed negative. Never an ability-builder buff on its own caster, or `Wms` crowd control whose source is the unit itself.
