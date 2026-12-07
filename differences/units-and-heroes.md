@@ -21,7 +21,7 @@ Everyday unit and hero natives work. Several `Blz*Field` natives support only so
 | `BlzGetUnitRealField(UNIT_RF_SELECTION_SCALE)` | bugfix | Returns the type's selection scale (footman 1.0, knight 1.4), as measured; was 0. |
 | Hero armor from agility | unverified | Damage reduction uses the fractional armor; the display still rounds. |
 | `BlzSetUnitBaseDamage`, `BlzSetUnitDiceNumber`, `BlzSetUnitDiceSides`, `BlzSetUnitAttackCooldown`, `BlzSetUnitArmor`, `BlzSetUnitMaxHP`, `BlzSetUnitMaxMana`, `BlzGetUnitMaxHP`, `BlzGetUnitMaxMana`, `BlzGetUnitDiceNumber`, `BlzGetUnitDiceSides`, `BlzGetUnitSkin` | works | Raising max mana or max HP of a living unit leaves the current value unchanged, as measured; lowering clamps. |
-| Getters after `BlzSetUnitArmor`, `BlzSetUnitMaxHP`, `BlzSetUnitMaxMana` while buffed | bugfix | Return exactly the value set, also while buffs are active. |
+| Getters after `BlzSetUnitArmor`, `BlzSetUnitMaxHP`, `BlzSetUnitMaxMana` while buffed | bugfix | Return the value set; after a percent buff ends, only the buff's part is gone. |
 | Raising max HP of a dead unit (`BlzSetUnitMaxHP`, `SetUnitState` max life, hero stats, life items, HP upgrades) | bugfix | The unit stays dead and no second death event fires, as measured; only revive paths bring it back. |
 | Life of a dead unit after a max-life raise | deliberate | Reforged reads a nonzero corpse life (still dead), as measured; WarMash reads 0. |
 | `SetUnitState(u, UNIT_STATE_MAX_LIFE, x)` | bugfix | Ignored, as measured in Reforged; use `BlzSetUnitMaxHP`. `UNIT_STATE_MAX_MANA` is ignored too. |
@@ -30,6 +30,8 @@ Everyday unit and hero natives work. Several `Blz*Field` natives support only so
 | Mana change from `SetHeroInt` or intelligence gain | bugfix | Mana moves by the max-mana change, never below 0, as measured. |
 | Max life drops from item drop, Avatar end, strength loss | unverified | Life drops by the change, at least 1 for a living unit; not measured. |
 | Life bonuses while max-HP buffs or a `BlzSetUnitMaxHP` value are active | bugfix | No longer counted twice. |
+| Intelligence changes, mana items and mana upgrades during max-mana buffs | bugfix | The buff is no longer added permanently to base max mana. |
+| Morph or upgrade while a max life or mana buff is active | bugfix | No longer heals or restores mana; the current share is kept. |
 | Max life or mana change from an old maximum of 0 | bugfix | Keeps the current value clamped to 0 and the new maximum instead of becoming NaN. |
 | `BlzSetUnitMaxHP` with 0 | bugfix | Kills the unit, as measured; `SetWidgetLife` does not revive it. A negative value also kills (unverified). |
 | `BlzSetUnitMaxHP` with 0 on a unit with Reincarnation | deliberate | Reforged triggers the Reincarnation, as measured; WarMash skips it and the unit stays dead. Ankh behaves the same in both. |

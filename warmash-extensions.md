@@ -22,6 +22,12 @@ end
 
 Call `Wms` natives from `main()` or later; they are not available during `config()`.
 
+JASS maps: declare every `Wms` native you call with your own `native` line above your functions, or the map script does not load (`Undefined function: ...`). Do not use `WMS_` constants in JASS; write the number. Lua maps need neither.
+
+```jass
+native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStatUnits, real durationSeconds, string sourceTag returns integer
+```
+
 | Name | Signature | Behavior | Since | Stability |
 |---|---|---|---|---|
 | `WmsSetUnitUntargetable` | `(unit, boolean)` | While on, no other unit's attack, unit-target spell, auto-acquire or return fire can target the unit, whatever its targets-allowed say. | 2026-11-17 | experimental |
@@ -137,6 +143,36 @@ Call `Wms` natives from `main()` or later; they are not available during `config
 | `WmsUnitStopKnockup` | `(unit whichUnit) -> boolean` | Lands the unit at once. | 2026-12-07 | experimental |
 | `WmsGetUnitKnockbackRemaining` | `(unit whichUnit) -> real` | Seconds left; 0 without a knockback. | 2026-12-07 | experimental |
 | `WmsGetUnitKnockupRemaining` | `(unit whichUnit) -> real` | Seconds until landing; 0 without a knockup, -1 if held with no end. | 2026-12-07 | experimental |
+| `WmsUnitAddBonusFlat` | `(unit whichUnit, integer stat, real amountInStatUnits, real durationSeconds, string sourceTag) -> integer` | Adds a stat bonus and returns its id; 0 means refused. | 2026-12-07 | experimental |
+| `WmsUnitAddBonusPercent` | `(unit whichUnit, integer stat, real percentOfBase, real durationSeconds, string sourceTag) -> integer` | Same in whole percent of the base (25 = +25%); percents add, never compound. | 2026-12-07 | experimental |
+| `WmsSetBonusAmount` / `WmsSetBonusRemaining` | `(integer bonusId, real amount)` / `(integer bonusId, real durationSeconds)`, both `-> boolean` | Changes the amount, or restarts the time from now. | 2026-12-07 | experimental |
+| `WmsRemoveBonus` / `WmsUnitRemoveBonusesBySource` | `(integer bonusId) -> boolean` / `(unit whichUnit, string sourceTag) -> integer` | Removes one bonus, or all with the tag and returns the count. | 2026-12-07 | experimental |
+| `WmsGetBonusAmount`, `WmsIsBonusPercent`, `WmsGetBonusStat`, `WmsGetBonusUnit`, `WmsGetBonusSource`, `WmsGetBonusRemainingSeconds` | `(integer bonusId) -> real, boolean, integer, unit, string, real` | Reads one bonus; remaining seconds are -1 for a permanent one. | 2026-12-07 | experimental |
+| `WmsGetUnitStatBase` / `WmsGetUnitStatBonus` / `WmsGetUnitStatValue` | `(unit whichUnit, integer stat) -> real` | The percent base, value minus base, and the current value. | 2026-12-07 | experimental |
+| `WmsGetUnitBonusCount` / `WmsGetUnitBonusAt` | `(unit whichUnit) -> integer` / `(unit whichUnit, integer zeroBasedIndex) -> integer` | Counts the bonuses; returns the id at a position, oldest first. | 2026-12-07 | experimental |
+| `WMS_STAT_*` | `integer` 1 to 18 | The stat kinds, listed below. | 2026-12-07 | experimental |
+| `WmsIsEventDamageCritical` | `() -> boolean` | In a DAMAGED event: this hit was a critical from a stat bonus. | 2026-12-07 | experimental |
+
+Details for stat bonuses:
+
+- `WMS_STAT_` 1 to 12: `DAMAGE`, `ARMOR`, `MAX_HP`, `MAX_MANA`, `HP_REGEN`, `MANA_REGEN`, `ATTACK_SPEED` (percent only), `MOVE_SPEED`, `STRENGTH`, `AGILITY`, `INTELLIGENCE`, `SIGHT_RANGE`.
+- 13 to 16, flat only, whole percent: `MAGIC_RESISTANCE`, `CRIT_CHANCE`, `CRIT_DAMAGE` (150 = x2.5), `EVASION`. Their stat value counts only `Wms` bonuses.
+- 17 and 18, flat only, whole percent: `LIFE_STEAL`, `COOLDOWN_REDUCTION`. Their stat value counts only `Wms` bonuses.
+- Life steal heals from the life that attack hits remove (no overkill; splash: primary target only), not from spells or `UnitDamageTarget`. Bonuses add.
+- No life steal from buildings, mechanical units or allies, from magic immune units where game data blocks leech, or for illusions.
+- Cooldown reduction multiplies (20 and 20 = 36); negative values lengthen. It applies when a cooldown starts; running cooldowns do not change.
+- `BlzStartUnitAbilityCooldown` and `StartUnitAbilityCooldown` are not reduced; `BlzGetAbilityCooldown` and tooltips show the unreduced value.
+- A duration of 0 or less is permanent. Timed bonuses end at death; permanent ones stay through revive, morph and level-up.
+- The same non-empty tag, stat and form replaces the old bonus (new id). An empty tag never replaces and removes nothing.
+- Id 0: null, removed or illusion unit, timed bonus on a dead unit, unknown stat, hero stat on a non-hero.
+- A max life or max mana bonus keeps the current percentage. Move speed has no upper limit.
+- Resistance reduces spell and magic attack types, at most 100; a negative total amplifies.
+- Criticals: attacks on enemy non-buildings only, applied after shields and reductions. Needs chance and damage above 0.
+- Evasion rolls only for the primary target, not splash or cleave; no attack is marked never-miss.
+
+```lua
+local id = WmsUnitAddBonusPercent(u, WMS_STAT_ATTACK_SPEED, 25.0, 10.0, "haste")
+```
 
 Details for ability interval events:
 - Passive abilities only (built-in passives, auras, ability-builder passives). Handlers use `GetTriggerUnit`, `GetTriggerPlayer`, `WmsGetEventAbilityId`, `WmsGetEventAbility`.

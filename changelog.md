@@ -11,6 +11,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): life steal and cooldown reduction stat bonuses (`WMS_STAT_LIFE_STEAL`, `WMS_STAT_COOLDOWN_REDUCTION`) (2026-12-07)
+- Script API (WarMash-only, experimental): unit stat bonuses with optional duration and source tag… (2026-12-07)
 - Script API (WarMash-only, experimental): `WmsUnitSleep`, `WmsUnitDisarm` and `WmsUnitCripple` crowd control (`WMS_CC_SLEEP`, `WMS_CC_DISARM`, `WMS_CC_CRIPPLE`) (2026-12-07)
 - Script API (WarMash-only, experimental): knockback and knockup (2026-12-07)
 - Script API (WarMash-only, experimental): crowd control without dummy casters (2026-12-07)
@@ -224,6 +226,9 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- Max-mana buffs are no longer added permanently to base mana by intelligence changes, mana items or mana upgrades (2026-12-07)
+- A morph no longer heals or restores mana while a max life or mana buff is active (2026-12-07)
+- `BlzSetUnitMaxHP`, `BlzSetUnitMaxMana` and `BlzSetUnitArmor` under a percent buff keep the base value (2026-12-07)
 - A silenced hero no longer uses up a powerup whose spell the silence blocks (such as one costing mana) (2026-12-07)
 - A spell added to a silenced unit is blocked at once, also in the same tick (2026-12-07)
 - `UnitAlive` and `WidgetAlive` now read false for a unit removed with `RemoveUnit`, in the same call and later (2026-12-06)
