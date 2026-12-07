@@ -118,6 +118,25 @@ Call `Wms` natives from `main()` or later; they are not available during `config
 | `WmsStartWeatherCircle` | `(real x, real y, real radius, integer id, real intensity) -> weathereffect` | Creates an enabled effect whose particles start only inside the circle. | 2026-11-28 | experimental |
 | `WmsStopWeather` | `(weathereffect)` | Creates no new particles, lets live ones finish, then removes the effect. | 2026-11-28 | experimental |
 | `WmsLog` | `(string message)` | Writes one `[script] ` entry to the engine log (stdout, like Lua `print`); nothing on screen. | 2026-12-06 | experimental |
+| `WmsUnitStun` | `(unit target, real duration, unit source, integer buffId) -> boolean` | Stuns the target; false if nothing was applied. | 2026-12-07 | experimental |
+| `WmsUnitRoot` | `(unit target, real duration, unit source, integer buffId) -> boolean` | Roots the target; false on flyers. | 2026-12-07 | experimental |
+| `WmsUnitSilence` | `(unit target, real duration, unit source, integer buffId) -> boolean` | Silences the target and interrupts its spell cast. | 2026-12-07 | experimental |
+| `WmsUnitSlow` | `(unit target, real duration, real moveSpeedReductionPercent, real attackSpeedReductionPercent, unit source, integer buffId) -> boolean` | Slows movement and attacks; 30 means 30% slower. | 2026-12-07 | experimental |
+| `WmsUnitSleep` | `(unit target, real duration, unit source, integer buffId) -> boolean` | Puts the target to sleep; any damage wakes it. | 2026-12-07 | experimental |
+| `WmsUnitDisarm` | `(unit target, real duration, unit source, integer buffId) -> boolean` | The target cannot attack. | 2026-12-07 | experimental |
+| `WmsUnitCripple` | `(unit target, real duration, real moveSpeedReductionPercent, real attackSpeedReductionPercent, real damageReductionPercent, unit source, integer buffId) -> boolean` | Reduces move speed, attack speed and attack damage by whole percents. | 2026-12-07 | experimental |
+| `WmsUnitRemoveCC` | `(unit target, integer kind) -> integer` | Removes that kind, only as added by these natives; returns the count. | 2026-12-07 | experimental |
+| `WmsUnitHasCC` | `(unit target, integer kind) -> boolean` | True if the unit has that kind from any source. | 2026-12-07 | experimental |
+| `WmsGetUnitCCRemaining` | `(unit target, integer kind) -> real` | Longest remaining seconds from any source; 0 without it, -1 if open-ended. | 2026-12-07 | experimental |
+| `WMS_CC_STUN`, `WMS_CC_SLOW`, `WMS_CC_ROOT`, `WMS_CC_SILENCE`, `WMS_CC_SLEEP`, `WMS_CC_DISARM`, `WMS_CC_CRIPPLE` | `integer constants 1 to 7` | The `kind` values for remove, has and remaining. | 2026-12-07 | experimental |
+| `WmsUnitKnockback` | `(unit whichUnit, real distance, real durationSeconds, real angleDegrees, boolean disableUnit) -> boolean` | Pushes the unit that way, slowing evenly to a stop. | 2026-12-07 | experimental |
+| `WmsUnitKnockup` | `(unit whichUnit, real peakHeight, real durationSeconds, boolean disableUnit) -> boolean` | Throws the unit up in an arc; lands after exactly `durationSeconds`. | 2026-12-07 | experimental |
+| `WmsUnitHoldInAir` | `(unit whichUnit, real durationSeconds) -> boolean` | Freezes a knockup at its height, then the arc continues. | 2026-12-07 | experimental |
+| `WmsUnitDropFromAir` | `(unit whichUnit, real durationSeconds) -> boolean` | Falls from the current height in the given time. | 2026-12-07 | experimental |
+| `WmsUnitStopKnockback` | `(unit whichUnit) -> boolean` | Stops the knockback where the unit is. | 2026-12-07 | experimental |
+| `WmsUnitStopKnockup` | `(unit whichUnit) -> boolean` | Lands the unit at once. | 2026-12-07 | experimental |
+| `WmsGetUnitKnockbackRemaining` | `(unit whichUnit) -> real` | Seconds left; 0 without a knockback. | 2026-12-07 | experimental |
+| `WmsGetUnitKnockupRemaining` | `(unit whichUnit) -> real` | Seconds until landing; 0 without a knockup, -1 if held with no end. | 2026-12-07 | experimental |
 
 Details for ability interval events:
 - Passive abilities only (built-in passives, auras, ability-builder passives). Handlers use `GetTriggerUnit`, `GetTriggerPlayer`, `WmsGetEventAbilityId`, `WmsGetEventAbility`.
@@ -362,6 +381,33 @@ Details for illusions (death and look):
 -- 60 s, deals no damage, takes double, no hit limit
 local copy = WmsCreateIllusion(GetOwningPlayer(u), u, GetUnitX(u), GetUnitY(u), GetUnitFacing(u), 60, 0, 2, 0)
 ```
+
+Details for crowd control:
+
+- No target check: untargetable, magic immune and invulnerable units are affected, and hero durations are not reduced.
+- False for a nil, dead or removed target. `source` may be nil; an enemy source starts combat unless the target is invulnerable.
+- A buff with the same buff id is replaced. Buff id 0 uses `BPSE` (stun), `Bslo` (slow), `Beng` (root), `BNsi` (silence), `BUsl` (sleep), `BNdh` (disarm), `Bcri` (cripple).
+- Duration 0 or less lasts until removed.
+- Slow percents are capped at 100; several slows from these natives do not add up, the strongest counts. Cripples follow the same rule and add to slows.
+- A root ends if the unit turns into a flyer, and stops a channel. Silence leaves attacks and physical abilities alone.
+- A root that stops a channel keeps the unit's queued orders.
+- Silence on item abilities: free perishable or powerup item spells and free healing or mana potions stay usable. Mana-costing and free reusable item spells are blocked. Stock silences do the same.
+- `WmsUnitHasCC` with `WMS_CC_SLOW` is true for any move or attack speed penalty.
+- `WmsGetUnitCCRemaining` returns -1 for an open-ended state, also for one not tied to a buff.
+- A disabling knockback or knockup counts as a stun; `WmsUnitRemoveCC` does not end it.
+
+```lua
+WmsUnitSlow(target, 3.0, 30, 0, caster, 0) -- 30% slower movement for 3 s
+```
+
+Details for knockback and knockup:
+
+- False for a nil, dead, removed, hidden or attached unit, a structure, a duration of 0, or negative values. Knockup also refuses netted flyers.
+- A ground knockback stops at cliffs, trees and buildings, not at units. Airborne units pass over and land on walkable ground.
+- `peakHeight` is measured above the fly height before the knockup. A new knockup mid-air keeps that landing height.
+- Fly height writes such as `SetUnitFlyHeight` are ignored during a knockup.
+- Hold with 0 or less lasts until dropped or stopped; a hold delays the landing. Drop with 0 or less lands at once.
+- `disableUnit` true: the unit cannot act while in motion, then resumes its order.
 
 Details for 2D portraits:
 

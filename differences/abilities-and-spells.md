@@ -36,6 +36,9 @@ BlzUnitHideAbility(hero, FourCC("A000"), false)
 | `BlzEndUnitAbilityCooldown` on a Spell Book child | unverified | Ends the book's cooldown only when that child started it; a script cooldown on the book stays. |
 | `GetAbilityLevel(nil)` | bugfix | Returns 0 instead of raising an error. |
 | Ability hidden by `BlzUnitHideAbility`: orders | bugfix | Refuses orders like a disabled ability, as measured; a running cast finishes. |
+| Silence (any source) on item abilities | deliberate | Free perishable or powerup item spells and free potions stay usable; mana-costing and free reusable item spells are blocked. WC3 unchecked. |
+| Spell added to a silenced unit | bugfix | Blocked at once, also in the same tick. |
+| Mana-costing powerup picked up while silenced | bugfix | Stays on the ground instead of being used up with no effect. |
 | `ConvertAbilityDisableType(7)` | deliberate | Valid in WarMash (disable type POLYMORPH); out of range in WC3. |
 | `SetAbilityDisabled`, `SetAbilityIconShowing` (WarMash only) | deliberate | Script disable and icon switches; `SetAbilityIconShowing` does not refresh the command card by itself. |
 | `BlzGetUnitAbilityByIndex` | unverified | Index 0 is the newest ability; abilities the engine adds itself are skipped. |

@@ -11,6 +11,9 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): `WmsUnitSleep`, `WmsUnitDisarm` and `WmsUnitCripple` crowd control (`WMS_CC_SLEEP`, `WMS_CC_DISARM`, `WMS_CC_CRIPPLE`) (2026-12-07)
+- Script API (WarMash-only, experimental): knockback and knockup (2026-12-07)
+- Script API (WarMash-only, experimental): crowd control without dummy casters (2026-12-07)
 - Replays (WarMash-only): the main menu's "Replays" page lists and plays saved replays (2026-12-07)
 - Game replays (WarMash-only): the "Auto-Save Replays" option (off by default) saves `.wmrep` files, newest 30 kept (2026-12-07)
 - Script API (WarMash-only, experimental): damage ability tag (2026-12-07)
@@ -155,6 +158,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Changed
 
+- Silence (all sources) and item abilities: free perishable or powerup item spells and free potions stay usable and uninterrupted (2026-12-07)
 - Illusions from `WmsCreateIllusion` now hold copies of the source's items, which give passive stat bonuses only, and show its learned hero skills as unusable… (2026-11-28)
 - Script API reference and docs: natives that return a constant or do nothing now read `stub` (2026-11-27)
 - Script API reference: hand-written descriptions, notes and `partial` statuses, a status for every event (93 works, 33 partial, 44 missing) and the ability API… (2026-11-27)
@@ -219,6 +223,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- A silenced hero no longer uses up a powerup whose spell the silence blocks (such as one costing mana) (2026-12-07)
+- A spell added to a silenced unit is blocked at once, also in the same tick (2026-12-07)
 - `UnitAlive` and `WidgetAlive` now read false for a unit removed with `RemoveUnit`, in the same call and later (2026-12-06)
 - Models with LOD geosets: geoset alpha and colour animations and bone geoset references now apply to the right geoset (2026-12-04)
 - Camera angle of attack exactly 270 (`CAMERA_FIELD_ANGLE_OF_ATTACK`): billboards and particle quads are no longer drawn at half size, and view-angle effects are… (2026-12-04)
