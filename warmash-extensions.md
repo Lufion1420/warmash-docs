@@ -150,7 +150,7 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsGetBonusAmount`, `WmsIsBonusPercent`, `WmsGetBonusStat`, `WmsGetBonusUnit`, `WmsGetBonusSource`, `WmsGetBonusRemainingSeconds` | `(integer bonusId) -> real, boolean, integer, unit, string, real` | Reads one bonus; remaining seconds are -1 for a permanent one. | 2026-12-07 | experimental |
 | `WmsGetUnitStatBase` / `WmsGetUnitStatBonus` / `WmsGetUnitStatValue` | `(unit whichUnit, integer stat) -> real` | The percent base, value minus base, and the current value. | 2026-12-07 | experimental |
 | `WmsGetUnitBonusCount` / `WmsGetUnitBonusAt` | `(unit whichUnit) -> integer` / `(unit whichUnit, integer zeroBasedIndex) -> integer` | Counts the bonuses; returns the id at a position, oldest first. | 2026-12-07 | experimental |
-| `WMS_STAT_*` | `integer` 1 to 22 | The stat kinds, listed below. | 2026-12-07 | experimental |
+| `WMS_STAT_*` | `integer` 1 to 25 | The stat kinds, listed below. | 2026-12-07 | experimental |
 | `WmsIsEventDamageCritical` | `() -> boolean` | In a DAMAGED event: this hit was a critical from a stat bonus. | 2026-12-07 | experimental |
 
 Details for stat bonuses:
@@ -159,6 +159,17 @@ Details for stat bonuses:
 - 13 to 16, flat only, whole percent: `MAGIC_RESISTANCE`, `CRIT_CHANCE`, `CRIT_DAMAGE` (150 = x2.5), `EVASION`. Their stat value counts only `Wms` bonuses.
 - 17 and 18, flat only, whole percent: `LIFE_STEAL`, `COOLDOWN_REDUCTION`. Their stat value counts only `Wms` bonuses.
 - 19 to 22, flat only: `MISS_CHANCE`, `DAMAGE_BLOCK` (life points), `DAMAGE_REDUCTION`, `SPELL_POWER`; the others are whole percent. Their stat value counts only `Wms` bonuses.
+- 23 and 24, flat only, whole percent: `SPELL_LIFE_STEAL`, `HEALING_RECEIVED`. Their stat value counts only `Wms` bonuses.
+- 25, flat only, whole percent: `TENACITY`. Its stat value counts only `Wms` bonuses.
+- Tenacity (of the unit under crowd control): bonuses multiply (20 and 20 = 36); negative lengthens, at most 1000 times; 100 still lands for one tick.
+- Tenacity shortens timed `Wms` crowd control and timed hostile buffs that stun, slow, root, silence, sleep, disarm or cripple (the whole buff), with any buff id.
+- Hostile: engine stuns, Thunder Clap slows, Ensnare, Polymorph; ability-builder buffs on non-allies; else buffs classed negative. Never an ability-builder buff on its own caster, or `Wms` crowd control whose source is the unit itself.
+- Tenacity does not change knockback, knockup, auras, endless crowd control, buffs that are not hostile, or crowd control already running.
+- A `CreateTimedBuff` buff without a caster is hostile only if classed negative, so a custom buff id is not shortened.
+- Spell life steal (of the damage source): heals from the life its spell damage removes (as spell power defines it), also from allies and mechanical units; not from buildings or self damage. Bonuses add.
+- Healing received (of the healed unit): bonuses add, total at least -100. Changes healing by spells, items, life steal, `HealUnit` and positive regeneration.
+- Healing received does not change degeneration, `SetWidgetLife`, `SetUnitState`, max life changes, revive, resurrection, repair, construction or negative damage.
+- A Moon Well's mana cost still follows the heal before healing received.
 - Miss chance: the unit's own auto attacks only. Bonuses (each 0 to 100) multiply (50 and 50 = 75); artillery and splash misses deal the reduced miss damage.
 - Damage block: taken off each auto attack hit, not spells or script damage. Bonuses add; total at least 0.
 - Damage reduction: all damage taken. Bonuses multiply (20 and 20 = 36); negative amplifies. Applied after armor and resistance, before block and criticals.

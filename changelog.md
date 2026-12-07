@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): spell life steal, healing received and tenacity stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): miss chance, damage block, damage reduction and spell power stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): life steal and cooldown reduction stat bonuses (`WMS_STAT_LIFE_STEAL`, `WMS_STAT_COOLDOWN_REDUCTION`) (2026-12-07)
 - Script API (WarMash-only, experimental): unit stat bonuses with optional duration and source tag… (2026-12-07)
@@ -228,6 +229,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- A refreshed ability-builder timed buff now lasts its full duration from the refresh (2026-12-07)
 - Absurdly large damage amounts are clamped instead of reaching unit life as infinity or an invalid number (2026-12-07)
 - Max-mana buffs are no longer added permanently to base mana by intelligence changes, mana items or mana upgrades (2026-12-07)
 - A morph no longer heals or restores mana while a max life or mana buff is active (2026-12-07)
