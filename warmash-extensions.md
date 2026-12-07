@@ -150,7 +150,7 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsGetBonusAmount`, `WmsIsBonusPercent`, `WmsGetBonusStat`, `WmsGetBonusUnit`, `WmsGetBonusSource`, `WmsGetBonusRemainingSeconds` | `(integer bonusId) -> real, boolean, integer, unit, string, real` | Reads one bonus; remaining seconds are -1 for a permanent one. | 2026-12-07 | experimental |
 | `WmsGetUnitStatBase` / `WmsGetUnitStatBonus` / `WmsGetUnitStatValue` | `(unit whichUnit, integer stat) -> real` | The percent base, value minus base, and the current value. | 2026-12-07 | experimental |
 | `WmsGetUnitBonusCount` / `WmsGetUnitBonusAt` | `(unit whichUnit) -> integer` / `(unit whichUnit, integer zeroBasedIndex) -> integer` | Counts the bonuses; returns the id at a position, oldest first. | 2026-12-07 | experimental |
-| `WMS_STAT_*` | `integer` 1 to 32 | The stat kinds, listed below. | 2026-12-07 | experimental |
+| `WMS_STAT_*` | `integer` 1 to 36 | The stat kinds, listed below. | 2026-12-07 | experimental |
 | `WmsIsEventDamageCritical` | `() -> boolean` | In a DAMAGED event: this hit was a critical from a stat bonus. | 2026-12-07 | experimental |
 
 Details for stat bonuses:
@@ -163,8 +163,11 @@ Details for stat bonuses:
 - 25, flat only, whole percent: `TENACITY`. Its stat value counts only `Wms` bonuses.
 - 26 to 30, flat only: `MANA_COST_REDUCTION`, `ATTACK_RANGE`, `CAST_RANGE`, `XP_GAIN`, `GOLD_BOUNTY`; ranges are distance units, the others percent. Their stat value counts only `Wms` bonuses.
 - 31 and 32, flat only: `CLEAVE` (percent), `CLEAVE_RADIUS` (distance units, base 200). `CLEAVE` counts only `Wms` bonuses; the radius value is the whole radius.
+- 33 to 36, flat only: `ARMOR_PENETRATION_PERCENT`, `ARMOR_PENETRATION_POINTS`, `MAGIC_PENETRATION_PERCENT`, `MAGIC_PENETRATION_POINTS`. Their stat value counts only `Wms` bonuses.
+- Penetration (of the damage source): percent first (total 0 to 100), then points (at least 0); armor or magic resistance never drops below 0.
+- Penetration ignores negative armor or resistance and ability reductions; it works with and without the [simplified damage system](#simplified-damage-system).
 - Cleave: the unit's own melee attacks that hit a unit; enemies near the attacked unit that the attack may target. Not the attacked unit, allies or illusion attackers.
-- Cleave takes its percent of the damage dealt, after the attacked unit's armor; each splash target's armor and attack-type ratio reduce it again.
+- Cleave takes its percent of the damage dealt, after the attacked unit's armor; each splash target's armor and attack-type ratio reduce it again (no ratio in the simplified damage system).
 - Cleave splash is not an attack: no further cleave, critical, life steal or spell power. Bonuses add, total at least 0; it stacks with Cleaving Attack.
 - Tenacity (of the unit under crowd control): bonuses multiply (20 and 20 = 36); negative lengthens, at most 1000 times; 100 still lands for one tick.
 - Tenacity shortens timed `Wms` crowd control and timed hostile buffs that stun, slow, root, silence, sleep, disarm or cripple (the whole buff), with any buff id.
@@ -189,7 +192,7 @@ Details for stat bonuses:
 - The same non-empty tag, stat and form replaces the old bonus (new id). An empty tag never replaces and removes nothing.
 - Id 0: null, removed or illusion unit, timed bonus on a dead unit, unknown stat, hero stat on a non-hero.
 - A max life or max mana bonus keeps the current percentage. Move speed has no upper limit.
-- Resistance reduces spell and magic attack types, at most 100; a negative total amplifies.
+- Resistance reduces spell and magic attack types (simplified damage system: all magic damage), at most 100; a negative total amplifies.
 - Criticals: auto attack hits on enemy non-buildings only (never a miss or `UnitDamageTarget`), applied after shields, reductions and block. Needs chance and damage above 0.
 - Evasion rolls only for the primary target, not splash or cleave; no attack is marked never-miss.
 - Mana cost reduction: spells and item abilities, also per-second drains. Bonuses multiply (20 and 20 = 36); negative raises the cost.
@@ -614,6 +617,28 @@ if WmsLog ~= nil then WmsLog("boss phase 2") end
 ```
 
 `Stability` is `experimental` (may change without notice) or `stable`.
+
+## Simplified damage system
+
+A map turns it on with a file `war3mapWarMash.txt` in its root. Without the file nothing changes.
+
+```ini
+[WarMash]
+Version=1
+SimpleDamageSystem=1
+```
+
+| Rule | With the system on |
+|---|---|
+| Damage kinds | Physical is reduced by armor, magic by magic resistance, true by neither. |
+| Auto attacks and cleave | Physical, whatever the weapon's attack type. |
+| `ATTACK_TYPE_MELEE`, `PIERCE`, `SIEGE`, `HERO` | Physical, with any damage type. |
+| `ATTACK_TYPE_NORMAL`, `MAGIC`, or `nil` | Magic. |
+| `ATTACK_TYPE_CHAOS` | True. |
+| `BlzSetEventAttackType` in `DAMAGING` | Changing the type sets the kind from the new type. |
+| Armor type table | Not used; percent damage reduction still applies to every kind. |
+| Magic immunity | Blocks all magic damage; `DAMAGE_TYPE_UNIVERSAL` passes if game data says immunity does not resist ultimates. |
+| Ethereal | No physical damage and cannot be auto attacked; magic damage keeps its ethereal bonus. |
 
 ## Model effect sidecar (`.wmfx.json`)
 

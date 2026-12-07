@@ -11,6 +11,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Per-map simplified damage system (`war3mapWarMash.txt`, `SimpleDamageSystem=1`): physical, magic and true damage by attack type without the armor type table (2026-12-07)
+- Script API (WarMash-only, experimental): armor and magic penetration stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): cleave and cleave radius stat bonuses (`WMS_STAT_CLEAVE`, `WMS_STAT_CLEAVE_RADIUS`, base radius 200) for melee attacks (2026-12-07)
 - Script API (WarMash-only, experimental): mana cost reduction, attack range, cast range, XP gain and gold bounty stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): spell life steal, healing received and tenacity stat bonuses… (2026-12-07)
