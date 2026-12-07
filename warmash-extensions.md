@@ -130,7 +130,7 @@ Call `Wms` natives from `main()` or later; they are not available during `config
 | `WmsGetUnitCCRemaining` | `(unit target, integer kind) -> real` | Longest remaining seconds from any source; 0 without it, -1 if open-ended. | 2026-12-07 | experimental |
 | `WMS_CC_STUN`, `WMS_CC_SLOW`, `WMS_CC_ROOT`, `WMS_CC_SILENCE`, `WMS_CC_SLEEP`, `WMS_CC_DISARM`, `WMS_CC_CRIPPLE` | `integer constants 1 to 7` | The `kind` values for remove, has and remaining. | 2026-12-07 | experimental |
 | `WmsUnitKnockback` | `(unit whichUnit, real distance, real durationSeconds, real angleDegrees, boolean disableUnit) -> boolean` | Pushes the unit that way, slowing evenly to a stop. | 2026-12-07 | experimental |
-| `WmsUnitKnockup` | `(unit whichUnit, real peakHeight, real durationSeconds, boolean disableUnit) -> boolean` | Throws the unit up in an arc; lands after exactly `durationSeconds`. | 2026-12-07 | experimental |
+| `WmsUnitKnockup` | `(unit whichUnit, real peakHeight, real durationSeconds, boolean disableUnit) -> boolean` | Throws the unit up in an arc that hangs at the top; lands after exactly `durationSeconds`. | 2026-12-07 | experimental |
 | `WmsUnitHoldInAir` | `(unit whichUnit, real durationSeconds) -> boolean` | Freezes a knockup at its height, then the arc continues. | 2026-12-07 | experimental |
 | `WmsUnitDropFromAir` | `(unit whichUnit, real durationSeconds) -> boolean` | Falls from the current height in the given time. | 2026-12-07 | experimental |
 | `WmsUnitStopKnockback` | `(unit whichUnit) -> boolean` | Stops the knockback where the unit is. | 2026-12-07 | experimental |

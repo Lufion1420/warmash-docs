@@ -158,6 +158,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Changed
 
+- Script API (WarMash-only): `WmsUnitKnockup` and `WmsUnitDropFromAir` follow a power 2.5 curve instead of a parabola, so units hang longer at the top (2026-12-07)
 - Silence (all sources) and item abilities: free perishable or powerup item spells and free potions stay usable and uninterrupted (2026-12-07)
 - Illusions from `WmsCreateIllusion` now hold copies of the source's items, which give passive stat bonuses only, and show its learned hero skills as unusable… (2026-11-28)
 - Script API reference and docs: natives that return a constant or do nothing now read `stub` (2026-11-27)
