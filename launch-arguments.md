@@ -38,6 +38,24 @@ Details:
 - A relative list path starts in `core/assets`; a broken list ends the game with exit code 2, naming it.
 - A command-line start that fails, for example on a JASS script error, ends the game with exit code 2.
 
+## Replays
+
+| Argument or setting | What it does |
+|---|---|
+| Option "Auto-Save Replays" | Saves each game as a `.wmrep` file in `<WarMash home>/replays`; off by default, newest 30 kept. |
+| `-replay <file.wmrep>` | Plays a replay and reports where the game state first differs from the recording. |
+| Main menu "Replays" page | Lists saved replays, newest first, and plays the selected one. |
+| Space during playback | Switches between the recorded player's view and a free camera; display only. |
+
+Details:
+
+- `-replay` loads the map named in the file, unless `-loadfile` gives another path. Your own orders and script input are ignored, and playback is not recorded.
+- A different engine, map, script or game data shows a warning, then plays. An unreadable file exits with code 2.
+- A map path from the file that is a network or device path, or contains `..` or a Windows device name, is refused (exit code 2); `-loadfile` overrides it.
+- Recorded: unit orders, ESC and cinematic skips, and chat, selection, frame, key, mouse and dialog input.
+- Camera reads return the recorded values. Frame edits that fire no registered event, can still make playback diverge.
+- Older replay files lack the newer input, so they can diverge too.
+
 ## Home folder
 
 | Setting | What it does |
@@ -83,7 +101,7 @@ For tools that start the game and check how it ended.
 |---|---|
 | `-1` | Normal close. |
 | `1` | The main (render) loop crashed; the stack trace goes to the error log (console with `-nolog`). |
-| `2` | A map could not start from the command line, the `warmash.home` folder is unusable, or a protected mod failed. |
+| `2` | A map could not start from the command line, the `warmash.home` folder is unusable, a protected mod failed, or a replay cannot be played. |
 
 A network or worker thread that dies does not end the game.
 

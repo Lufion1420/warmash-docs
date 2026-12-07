@@ -38,6 +38,12 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `-qaquestdialog <gameSeconds>` | Opens the quest dialog once at that game time, as F9 does. |
 | `-qalua <file>[;<file>...]` | Runs Lua files in order in the map's VM; a failing file stops the rest. |
 | `-qajass <prefix>` | With `-qalog`: sets JASS global `<prefix>frame` each frame; logs string `<prefix>results` at exit. |
+| `-qareplay on`, `-qareplay off` | Overrides "Auto-Save Replays" for one run; the saved setting stays. Ignored with `-replay`. |
+| `-qareplaydir <folder>` | Saves replays in this folder instead. |
+| `-qareplayhashevery <ticks>` | Sets how often a recording stores a state check; default once per game second. |
+| `-qamenureplay <file.wmrep>` | With `-qalog`: plays that replay through the main menu's Replays page. |
+| `-qacamerapan <s> x,y` | With `-qalog`: moves the camera target there at game second `s`; repeatable. |
+| `-qareplaycamera <s> player\|free` | With `-qalog`: sets the playback camera mode at game second `s`; repeatable. |
 | `-qablpsync` | Turns off worker-thread BLP decoding at map load (decode on the render thread). |
 | `-qasoundsync` | Decodes script sounds on the render thread instead of the background (for timing comparisons). |
 | `-qablpticksync` | Keeps texture decoding during a script tick on the render thread (for timing comparisons). |
@@ -116,7 +122,9 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 |---|---|
 | `-qaspawn <s> <rawcode>` | Creates a unit for the local player at its start location. |
 | `-qaselect <s>`, `-qaselectcycle <s>` | Selects a hero, or cycles through unit types every 0.5 s. |
+| `-qaorder <s> <order> <target>` | Orders the selection `s` seconds after load; target `none`, `point:x,y`, `offset:dx,dy`, `unit:<rawcode>` or `unit:self`. Repeatable; no build orders. |
 | `-qacamfield <s> <field> <value>` | Applies `SetCameraField` at game second `s`; repeatable. |
+| `-qadialogclick <s> <n>` | Clicks script dialog button `n` (creation order, from 0), if it is visible. |
 | `-qakey <s> <key>` | Presses a key (LibGDX name, case-sensitive). |
 | `-qachat <s> <n>` | Posts `n` chat lines. |
 | `-qafogprobe <s>` | Compares the visibility natives with the raw fog of war. |
@@ -127,6 +135,9 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `WarMashQaTargetClick(x, y, right, z)` | The optional `z` clicks at that height instead of the terrain (JSON). |
 | `WarMashQaWalkable(op, ...)` | Read only (JSON): `"at", x, y`; `"dest"`, `"item"` or `"unit"` with a handle; `"projectiles"`. |
 | `WarMashQaMouseMove(x, y)` | Fires a mouse move event at a ground point. |
+| `WarMashQaMouseButton(x, y, button, down)` | Fires a mouse down or up event at a ground point. |
+| `WarMashQaFrameInput(name, ctx, kind[, value])` | Frame input; `kind` is `click`, `text`, `enter`, `slider` or `popup`. |
+| Input hooks during replays | While recording or playing, key, chat, mouse and frame input hooks return `"queued"`; `-qalua` runs before the first game turn. |
 | `WarMashQaRayPickAt(unit)`, `WarMashQaCursorAt(x, y)`, `WarMashQaCursorInfo()` | Picking and cursor tint. |
 | `WarMashQaCanPlace`, `WarMashQaBuildMode`, `WarMashQaBuildModeInfo` | Placement checks (JSON). |
 | `WarMashQaShopInfo(unit[, player])` | What a shop sells and its stock (JSON). |

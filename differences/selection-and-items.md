@@ -25,6 +25,7 @@ Selection works for the local player only. Mouse and key events are not synced: 
 | `BlzTriggerRegisterPlayerKeyEvent` and key getters | partial | One fire per press and release, no repeat, no Windows key. |
 | F1 to F3 | unverified | Select the nth hero; a second press centres the camera without a pan. |
 | F4 to F7 | deliberate | Also select heroes 4 to 7 (stock WC3 has F1 to F3). |
+| Input events during replay playback | deliberate | Your chat, selection, frame, key, mouse and dialog input is ignored; recorded input plays. |
 
 ## Items and shops
 

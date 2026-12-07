@@ -18,6 +18,7 @@ parent: Differences from Warcraft III
 | `GetCameraField` | unverified | Radians for angles. |
 | `GetCameraEyePositionX/Y/Z/Loc`, `GetCameraTargetPositionX/Y/Z/Loc` | unverified | Implemented. |
 | Camera target height over terrain, `GetCameraTargetPositionZ` | bugfix | Follows smoothed terrain including cliffs, ignoring water and deformations; the exact smoothing is unverified. |
+| `GetCameraField`, camera eye and target getters during replay playback | deliberate | They return the recorded player's values, not your viewing camera. |
 | `SetCameraPosition` | bugfix | Cancels a running pan. |
 | `CAMERA_FIELD_ZOFFSET` | deliberate | Replaces the preset height until the camera is reset. |
 | Mouse wheel zoom | deliberate | Changes only the distance (WC3 steps presets and changes the angle); zoom-out limit is the larger of the largest preset and 5000, and a script distance widens it. |
@@ -97,6 +98,7 @@ Details:
 | MDX texture animation id out of range | unverified | Ignored instead of failing the model. |
 | MDX texture animation scale | unverified | U scales with the key's x, V with its y. |
 | Skinned MDX v1400+ models | partial | Bone weights now work; Reforged HD materials draw diffuse texture only, and many stock v1800 models fail to load. |
+| Geoset alpha and colour animations on LOD models | bugfix | They and bone geoset references now apply to the right geoset. |
 | `Preload` with a model path | bugfix | Loads the model for `AddSpecialEffect`. |
 | Effect model preload at map load | deliberate | Model paths in the script are loaded during the loading screen; `-nopreloadfx` turns it off. |
 | Ribbon with no visibility key in the animation | unverified | Does not emit. |

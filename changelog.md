@@ -11,6 +11,12 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Replays (WarMash-only): the main menu's "Replays" page lists and plays saved replays (2026-12-07)
+- Game replays (WarMash-only): the "Auto-Save Replays" option (off by default) saves `.wmrep` files, newest 30 kept (2026-12-07)
+- Script API (WarMash-only, experimental): damage ability tag (2026-12-07)
+- Script API (WarMash-only, experimental): `WmsLog(message)` writes one `[script] ` line to the engine log, nothing on screen (2026-12-06)
+- Effect packs (WarMash-only): format 1.1 lets a `.wmpack` hold MDX 1000 and newer models, with DDS textures (2026-12-04)
+- Model effect sidecar (WarMash-only, experimental): now read for MDX 1000 and newer models too, skinned geosets included (2026-12-04)
 - Model effect sidecar (WarMash-only, experimental): surface field `keepColor` keeps a translucent colour layer coloured inside `screenColor` spheres (2026-12-04)
 - Model effect sidecar (WarMash-only, experimental): `pass` `screenColor` surfaces now draw grey, negative or grey-negative spheres over the world, translucents… (2026-12-04)
 - Protected mods (WarMash-only): a `warsmash.ini` `[DataSources]` entry with `Type=Protected` loads a protected mod file, verified in full at startup, without a… (2026-12-04)
@@ -213,6 +219,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- `UnitAlive` and `WidgetAlive` now read false for a unit removed with `RemoveUnit`, in the same call and later (2026-12-06)
+- Models with LOD geosets: geoset alpha and colour animations and bone geoset references now apply to the right geoset (2026-12-04)
 - Camera angle of attack exactly 270 (`CAMERA_FIELD_ANGLE_OF_ATTACK`): billboards and particle quads are no longer drawn at half size, and view-angle effects are… (2026-12-04)
 - Skinned MDX v1400+ models are no longer rejected for their `SKIN` chunk (2026-12-04)
 - Models with a `SKIN` chunk (MDX v1100+) without a Reforged HD shader now draw with their bone weights (2026-12-04)

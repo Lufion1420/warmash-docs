@@ -41,7 +41,8 @@ Everyday unit and hero natives work. Several `Blz*Field` natives support only so
 | `RemoveUnit` on a unit in a Reincarnation delay | deliberate | The unit stays removed with no revive or death event; Reforged keeps its typed unit count, WarMash releases it. |
 | `GetUnitTypeId`, `GetUnitX`, `GetUnitY`, `GetUnitLoc`, `GetWidgetX`, `GetWidgetY` after `RemoveUnit` | bugfix | Read 0 after the call, as measured; events fired by the removal (`SPELL_ENDCAST`) still read real values. |
 | `GetWidgetLife`, `GetUnitState` life and max life, `BlzGetUnitMaxHP` after `RemoveUnit` | unverified | Read 0; Reforged was measured only on a hero in a Reincarnation false death. |
-| `UnitAlive`, `IsUnitType` dead, owner, name, mana, facing, range natives, `GetUnitCurrentOrder` after `RemoveUnit` | gap | A unit removed mid-action still reads its old state; `UnitAlive` stays true. |
+| `UnitAlive`, `WidgetAlive` after `RemoveUnit` | unverified | Read false (same call and later ticks; handlers fired by the removal still read true); Reforged not measured. |
+| `IsUnitType` dead, owner, name, mana, facing, range natives, `GetUnitCurrentOrder` after `RemoveUnit` | gap | A unit removed mid-action still reads its old state. |
 | A unit's own actions after `RemoveUnit` | unverified | A removed unit no longer acts in that tick: no auto-acquire or order queue step. |
 | `GetWidgetX`, `GetWidgetY` with nil | deliberate | Return 0 instead of raising a script error. |
 | `RemoveUnit` called from a spell `EFFECT` condition | unverified | A Java-base spell's effect still runs; Reforged not measured. |

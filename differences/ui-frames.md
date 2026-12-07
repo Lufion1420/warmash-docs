@@ -31,6 +31,7 @@ The Frame API works for script frames, and the stock parts that custom-UI maps m
 | Frame events MOUSE_DOWN, MOUSE_DOUBLECLICK, SPRITE_ANIM_UPDATE | deliberate | Never fire, as observed in WC3. |
 | Frame events DIALOG_ACCEPT, DIALOG_CANCEL | gap | Never fire: no dialog frame type. |
 | Keyboard focus after a click | gap | WC3's focus quirk is not modelled. |
+| `BlzGetLocalClientWidth`, `BlzGetLocalClientHeight` | deliberate | During replay playback they return the recorded window size. |
 
 Details:
 - Slider events fire only on a value change; popup item index is 0-based; wheel delta is +120 or -120 (sign unverified).

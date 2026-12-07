@@ -43,6 +43,9 @@ Call `Wms` natives from `main()` or later; they are not available during `config
 | `WMS_EVENT_UNIT_ABILITY_INTERVAL` | unit event | Fires for the owner of a passive ability every N seconds; N is the per-level real field `Wmsi` (0 = off); register with `TriggerRegisterUnitEvent`. | 2026-11-24 | experimental |
 | `WMS_EVENT_PLAYER_UNIT_ABILITY_INTERVAL` | player unit event | Same event for any unit of the player; register with `TriggerRegisterPlayerUnitEvent`. | 2026-11-24 | experimental |
 | `Wmsi` (ability real level field) | field | Interval in seconds, passive abilities only; set with `BlzSetAbilityRealLevelField(a, ConvertAbilityRealLevelField(FourCC('Wmsi')), level0Based, seconds)`. | 2026-11-24 | experimental |
+| `WmsUnitDamageTargetBySpell` | `(source, target, amount, attack, ranged, attackType, damageType, weaponType, abilityId) -> boolean` | Same as `UnitDamageTarget`, plus an ability rawcode that damage events read back with `WmsGetEventDamageAbility`. | 2026-12-07 | experimental |
+| `WmsUnitDamagePointBySpell` | `(source, delay, radius, x, y, amount, attack, ranged, attackType, damageType, weaponType, abilityId) -> boolean` | Same as `UnitDamagePoint`, plus the ability rawcode; every victim carries it, also when the hit is delayed. | 2026-12-07 | experimental |
+| `WmsGetEventDamageAbility` | `() -> integer` | In DAMAGING and DAMAGED events: the tagged rawcode; 0 for untagged, engine-made damage (stock abilities, buffs, attacks) and outside a damage event. | 2026-12-07 | experimental |
 | `WmsIsUnitFacingUnit` | `(unit, target, coneDegrees) -> boolean` | True when the target is inside the unit's facing cone (full angle). | 2026-11-23 | experimental |
 | `WmsIsUnitFacingUnitInRange` | `(unit, target, coneDegrees, range) -> boolean` | Facing cone plus centre-to-centre range (no collision size, unlike `IsUnitInRange`). | 2026-11-23 | experimental |
 | `WmsIsUnitFacingPoint` | `(unit, x, y, coneDegrees) -> boolean` | Same cone test against a point. | 2026-11-23 | experimental |
@@ -114,6 +117,7 @@ Call `Wms` natives from `main()` or later; they are not available during `config
 | `WmsStartWeather` | `(rect, integer id, real intensity) -> weathereffect` | Creates an enabled weather effect on the rect; null in the same cases as `AddWeatherEffect`. | 2026-11-28 | experimental |
 | `WmsStartWeatherCircle` | `(real x, real y, real radius, integer id, real intensity) -> weathereffect` | Creates an enabled effect whose particles start only inside the circle. | 2026-11-28 | experimental |
 | `WmsStopWeather` | `(weathereffect)` | Creates no new particles, lets live ones finish, then removes the effect. | 2026-11-28 | experimental |
+| `WmsLog` | `(string message)` | Writes one `[script] ` entry to the engine log (stdout, like Lua `print`); nothing on screen. | 2026-12-06 | experimental |
 
 Details for ability interval events:
 - Passive abilities only (built-in passives, auras, ability-builder passives). Handlers use `GetTriggerUnit`, `GetTriggerPlayer`, `WmsGetEventAbilityId`, `WmsGetEventAbility`.
@@ -484,6 +488,18 @@ Details for weather:
 - `WmsStartWeatherCircle` returns null for a radius of 0 or less, a non-finite x, y or radius, or an unknown id.
 - From the `WmsStopWeather` call on, `EnableWeatherEffect` and `WmsSetWeatherEffectIntensity` are ignored for that effect.
 
+Details for `WmsLog`:
+
+- Local only, not synced. Works from Lua and JASS, also at map init (before `main()`).
+- Lua accepts any value (numbers and booleans as text, tables, functions and userdata as `table: 0x...`; `__tostring` and `__name` are never called); nil or no argument logs an empty entry.
+- Line breaks are kept; only the first line gets the `[script] ` prefix.
+- A message over 8192 characters is cut and ends with `...[truncated]`.
+- Warcraft III has no equivalent.
+
+```lua
+if WmsLog ~= nil then WmsLog("boss phase 2") end
+```
+
 `Stability` is `experimental` (may change without notice) or `stable`.
 
 ## Model effect sidecar (`.wmfx.json`)
@@ -493,7 +509,8 @@ An optional JSON file that changes how WarMash draws parts of a model. Warcraft 
 | Topic | Rule |
 |---|---|
 | File name | `Name.wmfx.json` beside `Name.mdx`; import both into the same folder. |
-| Models | MDX version 800 only. |
+| Models | MDX version 800, and 1000 or newer (skinned geosets included, since 2026-12-04). Others log `sidecar ignored`. |
+| `geoset` | The geoset's index in the MDX file, counting from 0, LOD geosets included. |
 | Required | Root `version` = 1; per surface `geoset`, `layer` (inside its material) and `vertexCount` (must match). |
 | Texture paths | Resolved like MDX texture paths, from the map or data-source root, never the model's folder. |
 | Texture names | Give each texture a path, without extension, that no other map image has, such as suffix `_sa`. |
@@ -545,7 +562,7 @@ Details:
 - Paths must end in `.blp`, `.tga` or `.dds`. Among map files with the same path without extension, `.blp` wins over `.tga`, then `.dds`.
 - A missing or broken `color0` file leaves the MDX texture; a broken `.blp` may draw empty instead. Extra loader log lines can appear.
 - A `color0` entry without `uvSet` reads UV set 0, whatever the layer's MDX `coordId` says.
-- HD materials get no sidecar fields, `color1` included.
+- Surfaces on LOD 1 or higher geosets, HD materials or HD layers are refused with a `[wmfx]` log line.
 
 ### Two textures (`color1`)
 
@@ -662,6 +679,8 @@ A `.wmpack` file bundles models with their textures and sidecars, and works like
 | Path | `war3mapImported\Shot.wmpack\Shot.mdx` names entry `Shot.mdx` in that pack; write `\\` in Lua strings. |
 | Where it works | Script and object data paths: `AddSpecialEffect`, `Preload`, model art, icons, `BlzFrameSetTexture`. No new native. |
 | Contents | `.mdx` models, `.blp`, `.tga` and `.dds` textures, `.wmfx.json` sidecars, `meta.json`; no sounds. |
+| Model versions | MDX 800, and since format 1.1 (2026-12-04) MDX 1000 or newer. A wrong version code logs one `[wmpack]` line and still loads. |
+| DDS textures | DXT1 and DXT5 with a DX9 header are verified; DX10 headers and BC7 are not. |
 | Entry names | Exact, ignoring letter case; `/` equals `\`. No `.blp` or `.dds` substitution inside a pack. |
 | Model name variants | The `.mdl` to `.mdx` swap and the `_portrait`, `_V0` and `_V1` variants still apply. |
 | No extension | A texture path asks for `.blp`, a model path for `.mdx`. |
@@ -689,3 +708,5 @@ These exist today and predate the prefix rule. They are described in the rows of
 - `GroupEnumUnitsInRangeOfUnit` and its `Counted` form (Regions and unit groups).
 - `SetAbilityDisabled`, `SetAbilityIconShowing` and the extra disable type `ConvertAbilityDisableType(7)` (Abilities and spells).
 - `SetUnitAnimationToWalk` (Units and heroes).
+
+Except for the first entry (`require` and `package`), a Lua map cannot call these: they are declared only in the ability API scripts, which the Lua loader does not read.
