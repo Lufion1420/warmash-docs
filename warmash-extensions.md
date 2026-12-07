@@ -150,7 +150,7 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsGetBonusAmount`, `WmsIsBonusPercent`, `WmsGetBonusStat`, `WmsGetBonusUnit`, `WmsGetBonusSource`, `WmsGetBonusRemainingSeconds` | `(integer bonusId) -> real, boolean, integer, unit, string, real` | Reads one bonus; remaining seconds are -1 for a permanent one. | 2026-12-07 | experimental |
 | `WmsGetUnitStatBase` / `WmsGetUnitStatBonus` / `WmsGetUnitStatValue` | `(unit whichUnit, integer stat) -> real` | The percent base, value minus base, and the current value. | 2026-12-07 | experimental |
 | `WmsGetUnitBonusCount` / `WmsGetUnitBonusAt` | `(unit whichUnit) -> integer` / `(unit whichUnit, integer zeroBasedIndex) -> integer` | Counts the bonuses; returns the id at a position, oldest first. | 2026-12-07 | experimental |
-| `WMS_STAT_*` | `integer` 1 to 18 | The stat kinds, listed below. | 2026-12-07 | experimental |
+| `WMS_STAT_*` | `integer` 1 to 22 | The stat kinds, listed below. | 2026-12-07 | experimental |
 | `WmsIsEventDamageCritical` | `() -> boolean` | In a DAMAGED event: this hit was a critical from a stat bonus. | 2026-12-07 | experimental |
 
 Details for stat bonuses:
@@ -158,6 +158,13 @@ Details for stat bonuses:
 - `WMS_STAT_` 1 to 12: `DAMAGE`, `ARMOR`, `MAX_HP`, `MAX_MANA`, `HP_REGEN`, `MANA_REGEN`, `ATTACK_SPEED` (percent only), `MOVE_SPEED`, `STRENGTH`, `AGILITY`, `INTELLIGENCE`, `SIGHT_RANGE`.
 - 13 to 16, flat only, whole percent: `MAGIC_RESISTANCE`, `CRIT_CHANCE`, `CRIT_DAMAGE` (150 = x2.5), `EVASION`. Their stat value counts only `Wms` bonuses.
 - 17 and 18, flat only, whole percent: `LIFE_STEAL`, `COOLDOWN_REDUCTION`. Their stat value counts only `Wms` bonuses.
+- 19 to 22, flat only: `MISS_CHANCE`, `DAMAGE_BLOCK` (life points), `DAMAGE_REDUCTION`, `SPELL_POWER`; the others are whole percent. Their stat value counts only `Wms` bonuses.
+- Miss chance: the unit's own auto attacks only. Bonuses (each 0 to 100) multiply (50 and 50 = 75); artillery and splash misses deal the reduced miss damage.
+- Damage block: taken off each auto attack hit, not spells or script damage. Bonuses add; total at least 0.
+- Damage reduction: all damage taken. Bonuses multiply (20 and 20 = 36); negative amplifies. Applied after armor and resistance, before block and criticals.
+- Spell power: bonuses add, total at least -100. Boosts positive non-`DAMAGE_TYPE_NORMAL` damage to another unit, whatever the attack flag, before `DAMAGING`.
+- Spell power never boosts engine attacks, splash, bounce, cleave or thorns. Bladestorm deals `NORMAL` damage, so it is not boosted.
+- Spell power boosts Holy Light, Death Coil and ability-builder heals; not potions, items, regeneration, life steal, `HealUnit` or `SetWidgetLife`.
 - Life steal heals from the life that attack hits remove (no overkill; splash: primary target only), not from spells or `UnitDamageTarget`. Bonuses add.
 - No life steal from buildings, mechanical units or allies, from magic immune units where game data blocks leech, or for illusions.
 - Cooldown reduction multiplies (20 and 20 = 36); negative values lengthen. It applies when a cooldown starts; running cooldowns do not change.
@@ -167,7 +174,7 @@ Details for stat bonuses:
 - Id 0: null, removed or illusion unit, timed bonus on a dead unit, unknown stat, hero stat on a non-hero.
 - A max life or max mana bonus keeps the current percentage. Move speed has no upper limit.
 - Resistance reduces spell and magic attack types, at most 100; a negative total amplifies.
-- Criticals: attacks on enemy non-buildings only, applied after shields and reductions. Needs chance and damage above 0.
+- Criticals: auto attack hits on enemy non-buildings only (never a miss or `UnitDamageTarget`), applied after shields, reductions and block. Needs chance and damage above 0.
 - Evasion rolls only for the primary target, not splash or cleave; no attack is marked never-miss.
 
 ```lua

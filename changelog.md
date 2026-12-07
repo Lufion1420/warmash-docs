@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): miss chance, damage block, damage reduction and spell power stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): life steal and cooldown reduction stat bonuses (`WMS_STAT_LIFE_STEAL`, `WMS_STAT_COOLDOWN_REDUCTION`) (2026-12-07)
 - Script API (WarMash-only, experimental): unit stat bonuses with optional duration and source tag… (2026-12-07)
 - Script API (WarMash-only, experimental): `WmsUnitSleep`, `WmsUnitDisarm` and `WmsUnitCripple` crowd control (`WMS_CC_SLEEP`, `WMS_CC_DISARM`, `WMS_CC_CRIPPLE`) (2026-12-07)
@@ -160,6 +161,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Changed
 
+- Script API (WarMash-only): stat bonus critical hits apply to auto attack hits only, never to a missed hit (2026-12-07)
 - Script API (WarMash-only): `WmsUnitKnockup` and `WmsUnitDropFromAir` follow a power 2.5 curve instead of a parabola, so units hang longer at the top (2026-12-07)
 - Silence (all sources) and item abilities: free perishable or powerup item spells and free potions stay usable and uninterrupted (2026-12-07)
 - Illusions from `WmsCreateIllusion` now hold copies of the source's items, which give passive stat bonuses only, and show its learned hero skills as unusable… (2026-11-28)
@@ -226,6 +228,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- Absurdly large damage amounts are clamped instead of reaching unit life as infinity or an invalid number (2026-12-07)
 - Max-mana buffs are no longer added permanently to base mana by intelligence changes, mana items or mana upgrades (2026-12-07)
 - A morph no longer heals or restores mana while a max life or mana buff is active (2026-12-07)
 - `BlzSetUnitMaxHP`, `BlzSetUnitMaxMana` and `BlzSetUnitArmor` under a percent buff keep the base value (2026-12-07)
