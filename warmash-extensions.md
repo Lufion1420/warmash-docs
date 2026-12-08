@@ -1125,27 +1125,45 @@ Named bone chains swing like hair, cloaks, tails or ropes, on units and effects.
 | `physics.version` | Required, 1. |
 | `name` | Optional label used in log lines. |
 | `bones` | Required node names, root to tip, ignoring letter case; each is the parent of the next. |
-| `mode` | Optional; only `physics`. Any other value refuses the chain. |
+| `mode` | Optional: `physics` (default, swings) or `wave` (steady sine motion). Any other value refuses the chain. |
+| `wave` | Object of wave settings, see below; on a `physics` chain it moves the pose the chain swings toward. |
 | `stiffness` | 0 to 1, default 0.1: pull back to the model's bind pose, per 1/60 s. |
 | `damping` | 0 to 1, default 0.1: speed lost per 1/60 s. |
 | `maxBendDegrees` | 0 to 180, default 180: largest bend of each bone from its bind direction. |
 | `gravity` | World units per second squared, default 0. |
 | `tipLength` | Model units past the last bone's pivot; default is the last segment's length. |
-| `clipStrength` | Object of sequence name prefix to 0..1, default 1; 0 plays the keyed animation, 1 swings. |
+| `clipStrength` | Object of sequence name prefix to 0..1, default 1; 0 plays the keyed animation, 1 swings or waves. |
 
 `stiffness`, `damping` and `maxBendDegrees` take one number or a list with one value per bone.
 
+Each bone in a wave rotates back and forth, a little later than the bone before it. Since 2026-12-08.
+
+```json
+{ "name": "serpent", "mode": "wave", "bones": ["neck01", "neck02", "neck03"],
+  "wave": { "amplitudeDegrees": 15, "frequencyHz": 0.8, "delaySecondsPerBone": 0.1, "axis": "z", "tipFalloff": 0.5 } }
+```
+
+| `wave` field | Meaning |
+|---|---|
+| `amplitudeDegrees` | 0 to 180, default 15: peak rotation of one bone. |
+| `frequencyHz` | 0 to 20, default 1: cycles per second. |
+| `delaySecondsPerBone` | -10 to 10, default 0.1: lag per bone; negative makes the tip lead. |
+| `axis` | `x`, `y` or `z` (default), in the bone's own space. |
+| `tipFalloff` | 0 to 1, default 0: share of the amplitude lost at the last bone. |
+
+A `wave` mode chain ignores `stiffness`, `damping`, `gravity`, `maxBendDegrees` and `tipLength`, and moving the model adds no swing.
+
 | Topic | Rule |
 |---|---|
-| Keyed animation | On chain bones, at strength 1 swinging replaces keyed rotation and translation; keyed scale still applies. |
+| Keyed animation | On chain bones, at strength 1 swinging or waving replaces keyed rotation and translation; keyed scale still applies. |
 | `clipStrength` names | Matches names starting with the key, ignoring case; the longest wins. Changes fade over up to 0.15 s. |
 | Bones allowed | Bones or helpers with unique names; no billboarding or "don't inherit" flags; one chain each. |
 | Limits | 32 chains per model, 64 bones per chain. A one-bone chain needs a parent bone. |
-| Models without sequences | Never simulate. |
-| Time | Follows the animation speed; at speed 0 the chain moves rigidly. |
-| Snaps to bind pose | On first draw, after being off screen or hidden, or after a jump over 256 units. |
+| Models without sequences | Never simulate or wave. |
+| Time | Follows the animation speed; at speed 0 swinging chains move rigidly and waves stand still. |
+| Swinging chains reset | On first draw, after being off screen or hidden, or after a jump over 256 units. |
 | Errors | The model still loads; a bad chain or field is logged with `[physics]`. |
-| Not supported yet | `wave` and `colliders`: ignored with a log line, so chains pass through the body. |
+| Not supported yet | `colliders`: ignored, so chains pass through the body. |
 | Turn off | Launch argument `-nobonephysics` shows the keyed motion. |
 
 ## Effect packs (`.wmpack`)
