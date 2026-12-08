@@ -1131,19 +1131,21 @@ Named bone chains swing like hair, cloaks, tails or ropes, on units and effects.
 | `maxBendDegrees` | 0 to 180, default 180: largest bend of each bone from its bind direction. |
 | `gravity` | World units per second squared, default 0. |
 | `tipLength` | Model units past the last bone's pivot; default is the last segment's length. |
+| `clipStrength` | Object of sequence name prefix to 0..1, default 1; 0 plays the keyed animation, 1 swings. |
 
 `stiffness`, `damping` and `maxBendDegrees` take one number or a list with one value per bone.
 
 | Topic | Rule |
 |---|---|
-| Keyed animation | On chain bones, swinging replaces keyed rotation and translation; keyed scale still applies. |
+| Keyed animation | On chain bones, at strength 1 swinging replaces keyed rotation and translation; keyed scale still applies. |
+| `clipStrength` names | Matches names starting with the key, ignoring case; the longest wins. Changes fade over up to 0.15 s. |
 | Bones allowed | Bones or helpers with unique names; no billboarding or "don't inherit" flags; one chain each. |
 | Limits | 32 chains per model, 64 bones per chain. A one-bone chain needs a parent bone. |
 | Models without sequences | Never simulate. |
 | Time | Follows the animation speed; at speed 0 the chain moves rigidly. |
 | Snaps to bind pose | On first draw, after being off screen or hidden, or after a jump over 256 units. |
 | Errors | The model still loads; a bad chain or field is logged with `[physics]`. |
-| Not supported yet | `clipStrength`, `wave` and `colliders`: ignored with a log line, so chains pass through the body. |
+| Not supported yet | `wave` and `colliders`: ignored with a log line, so chains pass through the body. |
 | Turn off | Launch argument `-nobonephysics` shows the keyed motion. |
 
 ## Effect packs (`.wmpack`)

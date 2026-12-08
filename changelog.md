@@ -12,6 +12,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 ### Added
 
 - Model effect sidecar (WarMash-only, experimental): a `physics` block makes named bone chains (hair, cloaks, tails, ropes) swing on units and effects (2026-12-08)
+- Model effect sidecar (WarMash-only, experimental): bone chain `clipStrength` now applies, setting per animation how much a chain swings (1) or plays its keyed… (2026-12-08)
 - WarMash-only (experimental): stock HUD parts by name… (2026-12-08)
 - Lua library (WarMash-only, experimental): `WmsUI` objects explain why they are not visible (`obj:whyHidden()`), `WmsUI.debugOutlines` outlines frames… (2026-12-08)
 - Lua library (WarMash-only, experimental): `WmsUI.row`, `WmsUI.column` and `WmsUI.grid` position the frames created inside them (2026-12-08)
