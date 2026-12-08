@@ -22,6 +22,8 @@ end
 
 Call `Wms` natives from `main()` or later; they are not available during `config()`.
 
+Lua maps also get the [`WmsUI` library](#wmsui-lua-library) for building frames.
+
 JASS maps: declare every `Wms` native you call with your own `native` line above your functions, or the map script does not load (`Undefined function: ...`). Do not use `WMS_` constants in JASS; write the number. Lua maps need neither.
 
 ```jass
@@ -124,6 +126,15 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsStartWeatherCircle` | `(real x, real y, real radius, integer id, real intensity) -> weathereffect` | Creates an enabled effect whose particles start only inside the circle. | 2026-11-28 | experimental |
 | `WmsStopWeather` | `(weathereffect)` | Creates no new particles, lets live ones finish, then removes the effect. | 2026-11-28 | experimental |
 | `WmsLog` | `(string message)` | Writes one `[script] ` entry to the engine log (stdout, like Lua `print`); nothing on screen. | 2026-12-06 | experimental |
+| `WmsUnitHideAbilityButton` | `(unit whichUnit, integer abilityId, boolean hidden)` | Hides the ability's command button while the ability stays usable. | 2026-12-07 | experimental |
+| `WmsUnitIsAbilityButtonHidden` | `(unit whichUnit, integer abilityId) -> boolean` | Returns the flag set by `WmsUnitHideAbilityButton`. | 2026-12-07 | experimental |
+| `WmsUnitHideOrderButton` | `(unit whichUnit, integer orderId, boolean hidden)` | Hides the command button that currently issues this order; the order stays usable. | 2026-12-07 | experimental |
+| `WmsUnitIsOrderButtonHidden` | `(unit whichUnit, integer orderId) -> boolean` | Returns the flag set by `WmsUnitHideOrderButton`. | 2026-12-07 | experimental |
+| `WmsUnitSetAbilityHiddenForReason` | `(unit whichUnit, integer abilityId, string reason, boolean hidden)` | Adds or removes a hide reason on this ability instance; hidden and unusable while any remains. | 2026-12-07 | experimental |
+| `WmsUnitSetAbilityDisabledForReason` | `(unit whichUnit, integer abilityId, string reason, boolean disabled)` | Adds or removes a disable reason; the ability stays disabled while any reason remains. | 2026-12-07 | experimental |
+| `WmsUnitHasAbilityHiddenReason` | `(unit whichUnit, integer abilityId, string reason) -> boolean` | True if that hide reason is set on the ability. | 2026-12-07 | experimental |
+| `WmsUnitHasAbilityDisabledReason` | `(unit whichUnit, integer abilityId, string reason) -> boolean` | True if that disable reason is set on the ability. | 2026-12-07 | experimental |
+| `WmsUnitClearAbilityReasons` | `(unit whichUnit, integer abilityId)` | Removes all reasons; `BlzUnitHideAbility` and `BlzUnitDisableAbility` state stays, and those never remove reasons. | 2026-12-07 | experimental |
 | `WmsUnitStun` | `(unit target, real duration, unit source, integer buffId) -> boolean` | Stuns the target; false if nothing was applied. | 2026-12-07 | experimental |
 | `WmsUnitRoot` | `(unit target, real duration, unit source, integer buffId) -> boolean` | Roots the target; false on flyers. | 2026-12-07 | experimental |
 | `WmsUnitSilence` | `(unit target, real duration, unit source, integer buffId) -> boolean` | Silences the target and interrupts its spell cast. | 2026-12-07 | experimental |
@@ -152,6 +163,31 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsGetUnitBonusCount` / `WmsGetUnitBonusAt` | `(unit whichUnit) -> integer` / `(unit whichUnit, integer zeroBasedIndex) -> integer` | Counts the bonuses; returns the id at a position, oldest first. | 2026-12-07 | experimental |
 | `WMS_STAT_*` | `integer` 1 to 36 | The stat kinds, listed below. | 2026-12-07 | experimental |
 | `WmsIsEventDamageCritical` | `() -> boolean` | In a DAMAGED event: this hit was a critical from a stat bonus. | 2026-12-07 | experimental |
+| `WmsFrameSetSpriteRotation` | `(framehandle frame, real yawDegrees, real pitchDegrees, real rollDegrees)` | Turns the model in a SPRITE frame about its origin ([details](#sprite-frame-models)). | 2026-12-07 | experimental |
+| `WmsFrameSetSpriteModelScale` | `(framehandle frame, real scaleFactor)` | Multiplies the model's size on top of the other scaling; default 1. | 2026-12-07 | experimental |
+| `WmsFrameSetSpriteOffset` | `(framehandle frame, real offsetX, real offsetY)` | Moves the model from the frame's bottom left (x right, y up). | 2026-12-07 | experimental |
+| `WmsFrameSetSpriteAnimationByName` | `(framehandle frame, string animationName, boolean looping) -> boolean` | Plays a sequence by name or animation words; false if the model has no match. | 2026-12-07 | experimental |
+| `WmsFrameSetSpriteAnimationByIndex` | `(framehandle frame, integer sequenceIndex, boolean looping) -> boolean` | Plays the sequence with this 0-based index; false for a bad index. | 2026-12-07 | experimental |
+| `WmsGetWindowFrame` | `() -> framehandle` | Empty frame covering the whole window, for placing frames outside the 4:3 box ([details](#window-edges)). | 2026-12-08 | experimental |
+| `WmsGetWindowLeftFrameX` | `() -> real` | The window's left edge in frame units, on this client. | 2026-12-08 | experimental |
+| `WmsGetWindowRightFrameX` | `() -> real` | The window's right edge in frame units, on this client. | 2026-12-08 | experimental |
+| `WmsGetWindowBottomFrameY` | `() -> real` | The window's bottom edge in frame units, on this client. | 2026-12-08 | experimental |
+| `WmsGetWindowTopFrameY` | `() -> real` | The window's top edge in frame units, on this client. | 2026-12-08 | experimental |
+| `WmsFrameSetTextScrollable` | `(framehandle frame, boolean scrollable) -> boolean` | Makes a script TEXT frame wrap, clip and scroll ([details](#scrollable-text-frames)). | 2026-12-08 | experimental |
+| `WmsFrameSetTextScrollFraction` | `(framehandle frame, real scrollFraction)` | Scrolls to a position from 0 (top) to 1 (bottom), on this client. | 2026-12-08 | experimental |
+| `WmsFrameGetTextScrollFraction` | `(framehandle frame) -> real` | The scroll position on this client; 0 if the text fits or cannot scroll. | 2026-12-08 | experimental |
+| `WmsFrameSetTextScrollBarTexture` | `(framehandle frame, string trackTexturePath, string thumbTexturePath, real widthInFrameUnits) -> boolean` | Sets the scrollbar textures and width; width 0 hides the bar. | 2026-12-08 | experimental |
+| `WmsFrameGetLeftFrameX` | `(framehandle frame) -> real` | The frame's laid-out left edge in frame units, on this client ([details](#frame-queries)). | 2026-12-08 | experimental |
+| `WmsFrameGetRightFrameX` | `(framehandle frame) -> real` | The frame's laid-out right edge in frame units, on this client. | 2026-12-08 | experimental |
+| `WmsFrameGetBottomFrameY` | `(framehandle frame) -> real` | The frame's laid-out bottom edge in frame units, on this client. | 2026-12-08 | experimental |
+| `WmsFrameGetTopFrameY` | `(framehandle frame) -> real` | The frame's laid-out top edge in frame units, on this client. | 2026-12-08 | experimental |
+| `WmsFrameIsShown` | `(framehandle frame) -> boolean` | True when the frame and all its parents are visible. | 2026-12-08 | experimental |
+| `WmsFrameGetHiddenAncestor` | `(framehandle frame) -> framehandle` | The nearest hidden frame, from the frame itself upwards; nil if none. | 2026-12-08 | experimental |
+| `WmsFrameGetUnplacedAncestor` | `(framehandle frame) -> framehandle` | The nearest frame, itself upwards, left without points by a script; nil if none. | 2026-12-08 | experimental |
+| `WmsFrameGetTextWidth` | `(framehandle frame) -> real` | Width of the wrapped text in frame units. | 2026-12-08 | experimental |
+| `WmsFrameGetTextHeight` | `(framehandle frame) -> real` | Height of the whole wrapped text, cut-off lines included. | 2026-12-08 | experimental |
+| `WmsFrameHasTexture` | `(framehandle frame) -> boolean` | True when a texture is set on a TEXTURE, BACKDROP or status bar frame. | 2026-12-08 | experimental |
+| `WmsFrameSetFontHeight` | `(framehandle frame, real fontHeightInFrameUnits)` | Changes the font height of a text frame and keeps the typeface. | 2026-12-08 | experimental |
 
 Details for stat bonuses:
 
@@ -604,6 +640,17 @@ Details for weather:
 - `WmsStartWeatherCircle` returns null for a radius of 0 or less, a non-finite x, y or radius, or an unknown id.
 - From the `WmsStopWeather` call on, `EnableWeatherEffect` and `WmsSetWeatherEffectIntensity` are ignored for that effect.
 
+Details for the hidden button natives:
+
+- Per unit. The flag survives morphs and level changes and can be set before the unit has the ability.
+- Letter hotkey mode: the key acts like a left click, and a visible button with the same key wins. Grid mode gives no key.
+- The Stop button responds only to `WmsUnitHideOrderButton`. Spell Book children can be hidden.
+- Hiding a build or hero skill ability also hides its sub-menu buttons. A single learn button cannot be picked by skill rawcode.
+- `WmsUnitHideOrderButton` matches a train button by unit type id.
+- A toggle button reappears when it switches to its off order, because only the current order is matched.
+- Autocast of a hidden ability cannot be toggled by hand.
+- Do not set the flag inside `GetLocalPlayer()` and then branch game logic on the getter: this desyncs.
+
 Details for `WmsLog`:
 
 - Local only, not synced. Works from Lua and JASS, also at map init (before `main()`).
@@ -617,6 +664,260 @@ if WmsLog ~= nil then WmsLog("boss phase 2") end
 ```
 
 `Stability` is `experimental` (may change without notice) or `stable`.
+
+## Sprite frame models
+
+The `WmsFrameSetSprite*` natives are deliberately WarMash-only. They change drawing only.
+
+- Rotation order: yaw about the model's up axis, then pitch about the screen's up axis, then roll about the screen's right axis.
+- A unit model stands upright, facing the viewer, with rotation `(-90, 0, -90)`.
+- Offsets are in frame units and are not multiplied by `BlzFrameSetScale`.
+- Models with their own camera get the transforms, but the camera framing is ignored.
+- SPRITE frames named `*Portrait` ignore these natives; the animation natives return false.
+- On a destroyed frame the animation natives return true, but nothing plays.
+
+```lua
+BlzFrameSetModel(sprite, "units/human/Footman/Footman.mdx", 1)
+BlzFrameSetScale(sprite, 0.001)
+WmsFrameSetSpriteRotation(sprite, -90, 0, -90)
+WmsFrameSetSpriteAnimationByName(sprite, "walk", true)
+```
+
+## Window edges
+
+These are deliberately WarMash-only. They are local to each player and for UI only: never use their values in game logic.
+
+- Anchor frames to the window frame, or make it their parent; it follows window resizes.
+- Frames placed with `BlzFrameSetAbsPoint` from the four getters do not move on resize.
+- Anchoring is also safer for scaled frames, because `BlzFrameSetScale` multiplies `BlzFrameSetAbsPoint` coordinates.
+- The window frame takes no clicks, cannot be destroyed or reparented, and its size and points cannot be changed.
+- In replay playback the getters return the recorded size, while the window frame follows your own window.
+
+```lua
+BlzFrameSetPoint(button, FRAMEPOINT_BOTTOMLEFT, WmsGetWindowFrame(), FRAMEPOINT_LEFT, 0, 0)
+```
+
+## Scrollable text frames
+
+These are deliberately WarMash-only. The scroll position is display state of each player: never use it in game logic.
+
+- Only script-made TEXT frames work. TEXTAREA, button labels, stock UI frames and destroyed frames return false.
+- The frame needs a width and a fixed height, set by size or points. Without them it does not scroll.
+- The scrollbar appears only when the text does not fit; drag it or use the mouse wheel.
+- The wheel over an overflowing frame does not zoom the camera; `FRAMEEVENT_MOUSE_WHEEL` still fires.
+- New text starts at the top; setting identical text keeps the position.
+- A BACKDROP or TEXT drawn over the frame takes the wheel and bar clicks away from it.
+- The wheel does not scroll during replay playback.
+- Default bar width is 0.006, at most half the frame. An empty texture path leaves that part undrawn.
+- A negative width or a missing texture returns false and changes nothing.
+
+```lua
+BlzFrameSetSize(text, 0.2, 0.1)
+WmsFrameSetTextScrollable(text, true)
+```
+
+## Frame queries
+
+Warcraft III has no matching natives. All values describe this player's screen, so use them for UI only, never for game state.
+
+- A nil or destroyed frame, or one of the wrong type, gives 0, false or nil; the setter does nothing.
+- The edge and text getters apply pending layout changes before they answer.
+- Text size and font height work on TEXT frames and text button labels. Empty text measures 0.
+- `WmsFrameIsShown` follows visibility flags only; it does not check position, size or covering frames.
+- `WmsFrameHasTexture` checks a BACKDROP's background, not its edge; buttons always give false.
+- Font height is limited to 1 to 256 pixels. Values of 0 or less, infinity and NaN are ignored.
+
+## WmsUI Lua library
+
+`WmsUI` is a ready-made Lua global for building UI over the Frame API. It is experimental (since 2026-12-08), for Lua maps in game only.
+
+```lua
+local ui = WmsUI
+local box = ui.panel({ x = 0.05, y = 0.05, width = 0.2, height = 0.1 })
+ui.button({ parent = box, x = 0.01, y = 0.01, text = "OK",
+    onClick = function(player, button) box:hide() end })
+```
+
+Creators, each taking one options table:
+
+| Creator | Extra options | Default size |
+|---|---|---|
+| `ui.panel` | none | 0.2 x 0.15 |
+| `ui.image` | `texture` | 0.04 x 0.04 |
+| `ui.text` | `text`, `fontHeight`, `align` (`"left"`, `"center"`, `"right"`), `wrap` | width 0.2 |
+| `ui.button` | `text`, `texture`, `onClick` | 0.1 x 0.03; with texture 0.04 x 0.04 |
+| `ui.sprite` | `model` | 0.04 x 0.04 |
+| `ui.wrap(frame)` | takes a framehandle, no options | unchanged |
+
+- All creators except `wrap` accept `parent`, `name`, `x`, `y`, `width`, `height`, `visible`, `alpha` (0 to 255), `level` and `tooltip` (text or frame).
+- `x` and `y` count from the parent's top-left corner, with y down; values are in frame units.
+- `parent` is a `WmsUI` object or a framehandle; without one, the frame goes on the game UI root.
+- `object.handle` is the framehandle, for use with `Blz` and `Wms` natives.
+
+Methods, which return the object so calls can be chained:
+
+| Method | Effect |
+|---|---|
+| `setText`, `setFontHeight` | Text objects, buttons and wrapped frames. |
+| `setTexture` | Images, wrapped frames and buttons created with a texture. |
+| `show`, `hide`, `setAlpha`, `setEnabled` | Visibility, transparency and enabled state. |
+| `destroy` | Destroys the frame and everything below it. |
+| `onClick(fn)` | `fn(player, object)`; buttons and wrapped frames. |
+| `onEnter(fn)`, `onLeave(fn)` | `fn(player, object)`; buttons, text and wrapped frames. |
+| `onWheel(fn)` | `fn(player, object, delta)`; buttons, text and wrapped frames. |
+
+Passing `nil` to an `on...` method removes the function.
+
+Placement methods, since 2026-12-08, also chain:
+
+| Method | Effect |
+|---|---|
+| `place(x, y, width, height)` | Position from the parent's top-left corner, plus size. |
+| `anchor(point, other, otherPoint, dx, dy)` | Puts `point` on `otherPoint` of another frame; `dx`, `dy` default to 0. |
+| `fill(other, inset)` | Covers another frame; `inset` defaults to 0. |
+
+- `x`, `y`, `dx` and `dy` count x right, y down. Raw `Blz` calls keep Warcraft III's y up.
+- A positive `inset` shrinks the frame on all four sides; a negative one reaches past the other frame.
+- Each of the three replaces the whole placement.
+- `anchor` keeps the last size that was set, not a size that came from `fill`.
+- Points are `"topleft"`, `"top"`, `"topright"`, `"left"`, `"center"`, `"right"`, `"bottomleft"`, `"bottom"`, `"bottomright"` or `FRAMEPOINT_*` values.
+- `other` is a `WmsUI` object or a framehandle. The game UI root and the window frame cannot be moved.
+- `WmsUI.window` is an object covering the whole window. Read it first outside `GetLocalPlayer()` blocks.
+- A one-line text created without `height` follows `setFontHeight` until `place` or `fill`.
+- A raw `BlzFrameSetSize` on `object.handle` is not tracked, so a later `setFontHeight` can override it.
+
+Getters, which describe this player's screen, so use them for UI only:
+
+| Getter | Returns |
+|---|---|
+| `rect()` | `x, y, width, height` as laid out; `x, y` from the parent's top-left, y down. |
+| `isShown()` | Whether this frame and all its parents are set to shown. |
+| `isVisible()` | Shown, placed, with a size, and at least partly inside the window. |
+| `whyHidden()` | The reason as text when `isVisible()` is false, else nil; works on destroyed objects. |
+| `textSize()` | Width and height of the wrapped text; text objects, buttons and wrapped frames. |
+
+- `isVisible` ignores alpha and covering frames.
+- It is `false` after `BlzFrameClearAllPoints` until a point is set, for near-zero sizes and for empty containers.
+
+Containers, since 2026-12-08, are panels that position the frames created with them as `parent`:
+
+| Creator | Layout | `align` start, center, end |
+|---|---|---|
+| `ui.row` | Left to right. | Top, middle, bottom. |
+| `ui.column` | Top to bottom. | Left, middle, right. |
+| `ui.grid` | Cells, filled row by row. | Top-left, center, bottom-right of the cell. |
+
+- All take `gap`, `padding` (0 to 10, default 0), `align` (default `"start"`) and `keepSpace`, plus the common options.
+- `ui.grid` requires `columns` (whole number, 1 to 1000), `cellWidth` and `cellHeight` (above 0, at most 10).
+- Children are laid out in creation order. A hidden child frees its slot unless `keepSpace = true`.
+- An omitted `width` or `height` follows the content; `place` or `fill` on a container fixes both.
+- `place`, `anchor`, `fill` and the `x`, `y` options are refused for a container's children.
+- `ui.wrap` never adds an existing frame to a container.
+
+Container limits:
+
+- Frames made with raw `BlzCreateFrameByType` under a container are not laid out.
+- A raw `BlzDestroyFrame` on a child leaves its slot empty until the next library change in that container.
+- A raw `BlzFrameSetVisible` or `BlzFrameSetSize` on a child is not seen by the layout; use the library methods.
+- A child larger than its grid cell overlaps its neighbours and logs a warning.
+
+Errors and multiplayer:
+
+- With `WmsUI.strict` true, a bad call raises an error at your line. With `false`, it is only reported.
+- `strict` defaults to `false` in protected maps and `true` otherwise; a value your script sets wins.
+- Error reports go to the log and to the screen.
+- Create, destroy and register callbacks outside `GetLocalPlayer()` blocks.
+
+Warnings and debugging, since 2026-12-08:
+
+- Warnings never stop the script. They are always logged, and shown on screen only while `strict` is true.
+- They cover an image without size, a frame completely outside the window and an oversized grid child.
+- Each appears once per object and cause. Hidden frames are not warned.
+- Showing a parent does not re-check children created while it was hidden.
+- `WmsUI.debugOutlines(true)` outlines every creator-made frame, including later ones; `false` removes the outlines.
+- Call `debugOutlines` outside `GetLocalPlayer()` blocks. Wrapped frames and `WmsUI.window` get no outline.
+- While outlines are on, `BlzFrameGetChildrenCount` on outlined frames is 4 higher.
+
+Known limits:
+
+- `wrap = false` (the default) only gives the text frame a one-line height.
+- A missing sprite model is only logged by the engine.
+- `setTexture` on a wrapped frame that already has a texture ignores a missing file silently.
+
+### HUD parts by name
+
+Since 2026-12-08. Lua gets `ui.hud(name)` and `ui.hudList(prefix)`; both script languages get `WmsGetHudFrame(hudPartName)`, `WmsGetHudFrameCount()` and `WmsGetHudFrameName(index)` (from 0).
+
+```lua
+local ui = WmsUI
+ui.hud("resourceBar"):hide()
+ui.hud("commandCard.button.11"):place(0.1, 0.1, 0.05, 0.05)
+for _, name in ipairs(ui.hudList("heroBar.button.")) do print(name) end
+ui.inspect(true) -- hover anything to read its name
+```
+
+- `ui.hud` returns the same object every time, the one `ui.wrap` gives. An unknown name is an error.
+- `hudList` returns dotted names only, not the aliases.
+- A HUD part cannot be destroyed through `WmsUI`, however it was fetched; hide it. Do not call `BlzDestroyFrame` on one (`WmsFrameIsHudPart(frame)` tells).
+- Fetching `portrait.model`, `minimap`, `worldFrame` or `uberTooltip` hands that part to the script, as `BlzGetOriginFrame` does.
+
+What the game still changes on its own:
+
+- Command and inventory buttons are shown or hidden again whenever the card or inventory is filled, for example on a selection change.
+- The info panel parts (`infoPanel.*`, `buffBar.label`) are shown, hidden and filled on selection changes. Their texts are rewritten.
+- `infoPanel.armor` sits in an engine wrapper that moves with the number of attacks.
+- Hero buttons snap back to their stock place while `BlzEnableUIAutoPosition` is on (the default).
+- A moved command button keeps its place across selections. A hidden `resourceBar` or `portrait.hpText` stays hidden.
+- `clock` has no size of its own, so it reads as not visible.
+
+| Dotted name | WC3 name (alias) |
+|---|---|
+| `gameUI`, `worldFrame`, `commandCard`, `inventory`, `inventory.title`, `heroBar`, `tooltip`, `uberTooltip` | |
+| `console` | `ConsoleUI` |
+| `console.backdrop` | `ConsoleUIBackdrop` |
+| `minimap` | `MiniMapFrame` |
+| `minimap.buttonBar` | `MinimapButtonBar` |
+| `minimap.button.0` to `.4` | `MinimapSignalButton`, `MiniMapTerrainButton`, `MiniMapAllyButton`, `MiniMapCreepButton`, `FormationButton` |
+| `portrait` | `UnitPortrait` |
+| `portrait.model` | `UnitPortraitModel` |
+| `portrait.hpText`, `portrait.manaText` | `UnitPortraitHitPointText`, `UnitPortraitManaPointText` |
+| `commandCard.button.0` to `.11` | `CommandButton_0` to `_11` |
+| `inventory.button.0` to `.5` | `InventoryButton_0` to `_5` |
+| `heroBar.button.0` to `.6`, also `.hpBar.`, `.manaBar.`, `.indicator.` | |
+| `systemBar` | `UpperButtonBarFrame` |
+| `systemBar.menuButton`, `.alliesButton`, `.chatButton`, `.questsButton` | `UpperButtonBarMenuButton`, `...AlliesButton`, `...ChatButton`, `...QuestsButton` |
+| `resourceBar` | `ResourceBarFrame` |
+| `resourceBar.goldText`, `.lumberText`, `.supplyText`, `.upkeepText` | `ResourceBarGoldText`, `...LumberText`, `...SupplyText`, `...UpkeepText` |
+| `clock` | `TimeOfDayIndicator` |
+| `messages.chat`, `messages.unit`, `messages.error` | |
+| `buffBar`, `buffBar.label` | |
+| `infoPanel` | |
+| `infoPanel.unit` | `SimpleInfoPanelUnitDetail` |
+| `infoPanel.unit.name`, `.class` | `SimpleNameValue`, `SimpleClassValue` |
+| `infoPanel.unit.heroLevelBar`, `.progressBar` | `SimpleHeroLevelBar`, `SimpleProgressIndicator` |
+| `infoPanel.unit.actionLabel`, `.buildTimeBar` | |
+| `infoPanel.building` | `SimpleInfoPanelBuildingDetail` |
+| `infoPanel.building.name`, `.description` | `SimpleBuildingNameValue`, `SimpleBuildingDescriptionValue` |
+| `infoPanel.building.actionLabel`, `.buildTimeBar` | `SimpleBuildingActionLabel`, `SimpleBuildTimeIndicator` |
+| `infoPanel.item`, `.name`, `.description` | `SimpleInfoPanelItemDetail`, `SimpleItemNameValue`, `SimpleItemDescriptionValue` |
+| `infoPanel.destructable`, `.name` | `SimpleInfoPanelDestructableDetail`, `SimpleDestructableNameValue` |
+| `infoPanel.attack1`, `.attack2`, each with `.icon`, `.value`, `.level` | |
+| `infoPanel.armor` | `SimpleInfoPanelIconArmor` |
+| `infoPanel.armor.icon`, `.value`, `.level` | |
+| `infoPanel.hero` | `SimpleInfoPanelIconHero` |
+| `infoPanel.hero.primaryIcon` | `InfoPanelIconHeroIcon` |
+| `infoPanel.hero.strValue`, `.agiValue`, `.intValue` | `InfoPanelIconHeroStrengthValue`, `...AgilityValue`, `...IntellectValue` |
+| `cinematic` | `CinematicPanel` |
+| `cinematic.speakerText`, `.dialogueText` | `CinematicSpeakerText`, `CinematicDialogueText` |
+
+Not reachable by name: multi-select and cargo icons, build queue icons, the inventory cover, the command tooltip box, floating health bars, the multiboard, the quest dialog and the game menu. WarMash has no command bar or leaderboard frames.
+
+### HUD inspector
+
+`ui.inspect(true)` (native `WmsSetHudInspectorShown(shown)`) draws a box at the mouse with the frame's HUD name, frame name, rect and parents; `false` removes it.
+
+- It shows the script frame or the HUD part, whichever is drawn on top; the smallest of that kind wins.
+- It takes no mouse input and affects only your own screen, so it may be called for one player.
 
 ## Simplified damage system
 
@@ -647,7 +948,7 @@ An optional JSON file that changes how WarMash draws parts of a model. Warcraft 
 | Topic | Rule |
 |---|---|
 | File name | `Name.wmfx.json` beside `Name.mdx`; import both into the same folder. |
-| Models | MDX version 800, and 1000 or newer (skinned geosets included, since 2026-12-04). Others log `sidecar ignored`. |
+| Models | MDX version 800, and 1000 or newer (skinned geosets included, since 2026-12-04). Others log `sidecar ignored`. [Bone physics](#bone-physics-physics) works on any version. |
 | `geoset` | The geoset's index in the MDX file, counting from 0, LOD geosets included. |
 | Required | Root `version` = 1; per surface `geoset`, `layer` (inside its material) and `vertexCount` (must match). |
 | Texture paths | Resolved like MDX texture paths, from the map or data-source root, never the model's folder. |
@@ -807,6 +1108,43 @@ Each entry in the root `ribbons` list changes one ribbon emitter. Since 2026-11-
   "tracks": { "opacity": { "keys": [[0, 1], [1000, 0]] } }
 } ] }
 ```
+
+### Bone physics (`physics`)
+
+Named bone chains swing like hair, cloaks, tails or ropes, on units and effects. It changes only the drawing, never gameplay. Since 2026-12-08.
+
+```json
+{ "version": 1, "physics": { "version": 1, "chains": [
+  { "name": "tail", "bones": ["tail01", "tail02", "tail03"],
+    "stiffness": 0.1, "damping": 0.1, "gravity": 0, "maxBendDegrees": [30, 30, 45] }
+] } }
+```
+
+| Field | Meaning |
+|---|---|
+| `physics.version` | Required, 1. |
+| `name` | Optional label used in log lines. |
+| `bones` | Required node names, root to tip, ignoring letter case; each is the parent of the next. |
+| `mode` | Optional; only `physics`. Any other value refuses the chain. |
+| `stiffness` | 0 to 1, default 0.1: pull back to the model's bind pose, per 1/60 s. |
+| `damping` | 0 to 1, default 0.1: speed lost per 1/60 s. |
+| `maxBendDegrees` | 0 to 180, default 180: largest bend of each bone from its bind direction. |
+| `gravity` | World units per second squared, default 0. |
+| `tipLength` | Model units past the last bone's pivot; default is the last segment's length. |
+
+`stiffness`, `damping` and `maxBendDegrees` take one number or a list with one value per bone.
+
+| Topic | Rule |
+|---|---|
+| Keyed animation | On chain bones, swinging replaces keyed rotation and translation; keyed scale still applies. |
+| Bones allowed | Bones or helpers with unique names; no billboarding or "don't inherit" flags; one chain each. |
+| Limits | 32 chains per model, 64 bones per chain. A one-bone chain needs a parent bone. |
+| Models without sequences | Never simulate. |
+| Time | Follows the animation speed; at speed 0 the chain moves rigidly. |
+| Snaps to bind pose | On first draw, after being off screen or hidden, or after a jump over 256 units. |
+| Errors | The model still loads; a bad chain or field is logged with `[physics]`. |
+| Not supported yet | `clipStrength`, `wave` and `colliders`: ignored with a log line, so chains pass through the body. |
+| Turn off | Launch argument `-nobonephysics` shows the keyed motion. |
 
 ## Effect packs (`.wmpack`)
 

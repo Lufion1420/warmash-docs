@@ -11,6 +11,18 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Model effect sidecar (WarMash-only, experimental): a `physics` block makes named bone chains (hair, cloaks, tails, ropes) swing on units and effects (2026-12-08)
+- WarMash-only (experimental): stock HUD parts by name… (2026-12-08)
+- Lua library (WarMash-only, experimental): `WmsUI` objects explain why they are not visible (`obj:whyHidden()`), `WmsUI.debugOutlines` outlines frames… (2026-12-08)
+- Lua library (WarMash-only, experimental): `WmsUI.row`, `WmsUI.column` and `WmsUI.grid` position the frames created inside them (2026-12-08)
+- Lua library (WarMash-only, experimental): `WmsUI` objects can be placed, anchored to or fill other frames, and report their rect, visibility and text size (2026-12-08)
+- Lua library (WarMash-only, experimental): the `WmsUI` global builds panels, images, text, buttons and sprites over the Frame API in Lua maps (2026-12-08)
+- Script API (WarMash-only, experimental): ask where a frame is, whether it is shown, how big its text is and whether it has a texture, and set a font height… (2026-12-08)
+- Script API (WarMash-only, experimental): scrollable script TEXT frames with a draggable scrollbar and mouse wheel… (2026-12-08)
+- Script API (WarMash-only, experimental): place script frames at the window edges, outside the 4:3 box… (2026-12-08)
+- Script API (WarMash-only, experimental): rotate, scale, offset and animate the model in a SPRITE frame… (2026-12-07)
+- Script API (WarMash-only, experimental): hide or disable an ability by named reason… (2026-12-07)
+- Script API (WarMash-only, experimental): `WmsUnitHideAbilityButton` and `WmsUnitHideOrderButton` (with `WmsUnitIs...ButtonHidden` getters) hide a command… (2026-12-07)
 - Per-map simplified damage system (`war3mapWarMash.txt`, `SimpleDamageSystem=1`): physical, magic and true damage by attack type without the armor type table (2026-12-07)
 - Script API (WarMash-only, experimental): armor and magic penetration stat bonuses… (2026-12-07)
 - Script API (WarMash-only, experimental): cleave and cleave radius stat bonuses (`WMS_STAT_CLEAVE`, `WMS_STAT_CLEAVE_RADIUS`, base radius 200) for melee attacks (2026-12-07)

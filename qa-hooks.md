@@ -103,6 +103,7 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `-qahealthbars on` or `-qahealthbars off` | Overrides "Always show Health Bars" for one run. |
 | `-qaherobuttonclick <s> <index>` | Clicks a hero button. |
 | `WarMashQaFrameInfo`, `WarMashQaFrameJson`, `WarMashQaFrameDump`, `WarMashQaStockFrameDump` | Frame state, by frame or name (JSON). |
+| `WarMashQaUiPointer(frameX, frameY, kind, value)` | One mouse move, wheel, down, drag or up at a point in frame units. |
 | `WarMashQaTextLayout(frame)` | Line and segment layout of a TEXT frame (JSON). |
 | `WarMashQaHudInfo()` | World frame, hero name bar, menu buttons, resource texts, minimap (JSON). |
 | `WarMashQaCommandCard()` | The 4x3 command card with hotkeys, icons and disabled state (JSON). |
@@ -153,6 +154,7 @@ Runs with `-qamem`, `-qadsverify` or `-qablpverify` are slow: never use them for
 | `WarMashQaEffectInfo(effect)` | Script and render state of an effect (JSON). |
 | `WarMashQaEffectScan(text)`, `WarMashQaEffectWatch(text, frames)` | Logs live effects whose model path contains the text. |
 | `WarMashQaAttachInfo(unitOrEffect)` | Attach state of a unit or effect, simulation and drawn positions (JSON). |
+| `WarMashQaBoneInfo(unitOrEffect, boneName)` | Drawn position of a model node and its bone physics state (JSON). |
 | `WarMashQaRenderEffects()` | Counts of live and stuck entries in the effect list (JSON). |
 | `WarMashQaDnc()` | State of the day and night light models (JSON). |
 | `WarMashQaModelInfo(path)`, `WarMashQaEffectCandidates()` | Model contents and preload candidates (JSON). |

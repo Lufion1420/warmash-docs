@@ -28,7 +28,7 @@ BlzUnitHideAbility(hero, FourCC("A000"), false)
 | `BlzUnitDisableAbility(..., false, hideUI)`: which disable an enable closes | deliberate | Closes one with the same `hideUI` first, else any other; Reforged needs `(false, false)`. |
 | `BlzUnitHideAbility`: counting | deliberate | An on/off switch: one `false` undoes any number of `true` calls; Reforged counts. |
 | `BlzUnitDisableAbility`, `SetPlayerAbilityAvailable` on `Aatk` | bugfix | No damage, also from a swing in progress and auto-acquire; Reforged accepts the attack order and the unit walks, WarMash refuses it. |
-| `BlzUnitHideAbility` on `Aatk` | deliberate | The attack stays hidden and unusable; Reforged: hiding it has no effect. Visual-only hiding is planned as a `Wms` native. |
+| `BlzUnitHideAbility` on `Aatk` | deliberate | The attack stays hidden and unusable; Reforged: hiding it has no effect. For visual-only hiding use `WmsUnitHideAbilityButton`. |
 | `UnitRemoveAbility`, `GetUnitAbilityLevel`, `BlzGetUnitAbility` on `Aatk` (getters also `Amov`) | bugfix | Removal returns true and the unit has no attack; the level reads 1, then 0 after removal; the handle is not nil. |
 | Removing `Aatk` during an attack | unverified | Ends the attack without a stop order and drops only queued attack orders; WC3 behavior not confirmed. |
 | `UnitAddAbility(u, 'Aatk')` after a removal | deliberate | Restores the attack; a morph also restores a script-removed attack. |
