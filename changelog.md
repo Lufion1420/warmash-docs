@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Model effect sidecar (WarMash-only, experimental): swinging bone chains can collide with spheres and capsules and a floor… (2026-12-08)
 - Model effect sidecar (WarMash-only, experimental): bone chains can wave steadily (`mode: "wave"`), or a `wave` block can move a swinging chain's target pose (2026-12-08)
 - Model effect sidecar (WarMash-only, experimental): a `physics` block makes named bone chains (hair, cloaks, tails, ropes) swing on units and effects (2026-12-08)
 - Model effect sidecar (WarMash-only, experimental): bone chain `clipStrength` now applies, setting per animation how much a chain swings (1) or plays its keyed… (2026-12-08)

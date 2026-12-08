@@ -1136,6 +1136,29 @@ Named bone chains swing like hair, cloaks, tails or ropes, on units and effects.
 
 `stiffness`, `damping` and `maxBendDegrees` take one number or a list with one value per bone.
 
+Swinging chains can stay out of simple shapes on the body and above the ground. Since 2026-12-08.
+
+```json
+{ "version": 1, "physics": { "version": 1, "substeps": 2,
+  "colliders": [ { "name": "hips", "bone": "pelvis", "shape": "capsule", "a": [0, 0, -10], "b": [0, 0, 20], "radius": 18 } ],
+  "chains": [ { "bones": ["tail02", "tail03"], "colliders": ["hips"], "pointRadius": 3, "floor": true } ]
+} }
+```
+
+| Collision field | Meaning |
+|---|---|
+| `physics.substeps` | 1 to 8, default 1: finer solver steps for better collision. |
+| `physics.colliders` | Up to 32 shapes, each fixed to a model node. |
+| Collider `name`, `bone` | Required: a unique label and the node the shape follows. |
+| Collider `shape` | `sphere` (default) or `capsule`. |
+| Collider `a`, `b` | Offsets from the node's pivot in model axes: sphere centre or capsule ends. `a` defaults to zero. |
+| Collider `radius` | Required, above 0, in model units. |
+| Chain `colliders` | Names of the shapes this chain avoids; not shapes on its first bone or below it. |
+| Chain `pointRadius` | 0 to 1000, default 0: thickness at each bone's far end; one number or one per bone. |
+| Chain `floor` | `true` keeps the chain above the unit's own height; default `false`. |
+
+Only bone end points collide, not the links between them, so squeezed or fast parts can still dip into a shape. `wave` mode chains do not collide.
+
 Each bone in a wave rotates back and forth, a little later than the bone before it. Since 2026-12-08.
 
 ```json
@@ -1162,8 +1185,7 @@ A `wave` mode chain ignores `stiffness`, `damping`, `gravity`, `maxBendDegrees` 
 | Models without sequences | Never simulate or wave. |
 | Time | Follows the animation speed; at speed 0 swinging chains move rigidly and waves stand still. |
 | Swinging chains reset | On first draw, after being off screen or hidden, or after a jump over 256 units. |
-| Errors | The model still loads; a bad chain or field is logged with `[physics]`. |
-| Not supported yet | `colliders`: ignored, so chains pass through the body. |
+| Errors | The model still loads; a bad chain, collider or field is logged with `[physics]`. |
 | Turn off | Launch argument `-nobonephysics` shows the keyed motion. |
 
 ## Effect packs (`.wmpack`)
