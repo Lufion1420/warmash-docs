@@ -79,12 +79,13 @@ A missing getter fails at the call with an "had no native implementation" log li
 | `GetTriggerEventId` in timer interval, variable and time-of-day handlers | bugfix | `EVENT_GAME_TIMER_EXPIRED`, `EVENT_GAME_VARIABLE_LIMIT` or `EVENT_GAME_STATE_LIMIT`. |
 | `GetTriggeringTrigger` in timer interval, variable and time-of-day handlers | bugfix | Returns the trigger; Lua previously got nil. |
 | Unit and player getters, `GetExpiredTimer` in those three handlers | unverified | Return null. |
-| `GetOrderPointLoc`, `GetSpellTargetLoc` outside events and in those three handlers | unverified | Return null; other events without an order or spell give a location at 0,0. |
+| `GetOrderPointLoc`, `GetSpellTargetLoc` without an order point or spell target | bugfix | Return nil, as measured in a damaged event; other events are unverified. Was (0,0). |
 | `GetEventGameState` | bugfix | `GAME_STATE_TIME_OF_DAY` in a time-of-day handler, null elsewhere; before, it raised an error. |
 | `GetTriggerEvalCount`, `GetTriggerExecCount` | gap | Always return 0. |
 | `ExecuteFunc` (JASS and Lua) | gap | Warcraft III runs the function at once; WarMash queues it to run later. |
 | Event getters and triggering trigger in an `ExecuteFunc` function | unverified | Reads the caller's values; null when called from `main`. |
-| `BlzSetEventDamage`, `BlzSetEventAttackType`, `BlzSetEventDamageType`, `BlzSetEventWeaponType` after the event | unverified | After a wait or in `ExecuteFunc`: change nothing, type setters return false, logged once. |
+| `BlzSetEventDamage` after `TriggerSleepAction` | deliberate | Ignored; Reforged leaves life unchanged but `GetEventDamage` reads the new value, as measured. |
+| `BlzSetEventAttackType`, `BlzSetEventDamageType`, `BlzSetEventWeaponType` after a wait; all four setters in `ExecuteFunc` | unverified | Change nothing, type setters return false, logged once. |
 | `TriggerSleepAction`, `TriggerWaitForSound` in an `ExecuteFunc` function | unverified | Always wait, even if the caller's trigger has `TriggerWaitOnSleeps` false. |
 | `GetTriggerPlayer` in spell, order, pickup, drop, use-item, dialog, region, widget death and construction-finish events | gap | Returns nil. |
 | `GetTriggerWidget` in spell events | gap | Returns nil; order, item, hero and construction events set it. |
@@ -94,8 +95,8 @@ A missing getter fails at the call with an "had no native implementation" log li
 | `BlzSetEventDamage`, `BlzSetEventAttackType`, `BlzSetEventDamageType`, `BlzSetEventWeaponType` | works | Take effect in DAMAGING and DAMAGED; outside a damage event they do nothing. |
 | `GetSpellAbilityUnit`, `GetSpellAbilityId`, `GetSpellAbility` | bugfix | Also set in [loops, filters and `TriggerExecute`](event-use.html#spell-getters-in-loops-and-sub-triggers), where they read nil before. |
 | `GetSpellTargetUnit`, `GetSpellTargetItem`, `GetSpellTargetDestructable` | works | Only the one matching the target kind is non-nil. |
-| `GetSpellTargetX`, `GetSpellTargetY`, `GetSpellTargetLoc` | unverified | The target point, else the target's position, else 0. |
-| `GetOrderedUnit`, `GetIssuedOrderId`, `GetOrderPointX`, `GetOrderPointY`, `GetOrderPointLoc` | works | Point getters are 0 in non-point orders. |
+| `GetSpellTargetX`, `GetSpellTargetY`, `GetSpellTargetLoc` | unverified | The target point, else the target's position; without either, X and Y are 0, Loc nil. |
+| `GetOrderedUnit`, `GetIssuedOrderId`, `GetOrderPointX`, `GetOrderPointY`, `GetOrderPointLoc` | works | In non-point orders X and Y are 0 and Loc is nil (nil unverified). |
 | `GetOrderTarget`, `GetOrderTargetUnit`, `GetOrderTargetItem`, `GetOrderTargetDestructable` | works | Only for target orders. |
 | `GetManipulatingUnit`, `GetManipulatedItem` | works | Pickup, drop and use-item events; nil in sale and pawn events, as measured. |
 | `GetSellingUnit`, `GetBuyingUnit`, `GetSoldUnit`, `GetSoldItem` | works | Sale and pawn events as measured; see the item trap below. |

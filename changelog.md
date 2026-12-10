@@ -11,6 +11,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): `WmsAddTether` draws a curved, swaying string between attachment points of two units, and `WmsSetTetherCurve` sets its… (2026-12-10)
+- Model effect sidecar (WarMash-only, experimental): opt-in cloth collision for swinging bone chains (2026-12-10)
 - Model effect sidecar (WarMash-only, experimental): swinging bone chains can collide with spheres and capsules and a floor… (2026-12-08)
 - Model effect sidecar (WarMash-only, experimental): bone chains can wave steadily (`mode: "wave"`), or a `wave` block can move a swinging chain's target pose (2026-12-08)
 - Model effect sidecar (WarMash-only, experimental): a `physics` block makes named bone chains (hair, cloaks, tails, ropes) swing on units and effects (2026-12-08)
@@ -248,6 +250,10 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- `GetOrderPointLoc` and `GetSpellTargetLoc` return nil, not a location at (0,0), when there is no order point or spell target, as measured in Reforged for the… (2026-12-10)
+- Natives that take a location no longer raise an error when given nil or JASS `null` (2026-12-10)
+- `MoveLightningEx` now moves both ends of a bolt (2026-12-10)
+- The stand animation no longer stays frozen after `ReviveHero`, a resurrection or an upgrade cancel (2026-12-08)
 - Cleaving Attack (`ANca`) no longer damages a splash target that a damage handler removed during the same splash (2026-12-07)
 - A refreshed ability-builder timed buff now lasts its full duration from the refresh (2026-12-07)
 - Absurdly large damage amounts are clamped instead of reaching unit life as infinity or an invalid number (2026-12-07)
@@ -505,6 +511,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### WC3 compatibility
 
+- Deliberate differences from Reforged: removing and re-adding an ability keeps its running cooldown (use `BlzEndUnitAbilityCooldown` to reset), spell getters in… (2026-12-10)
+- Added the missing `GetLightningColorR`, `G`, `B` and `A` natives (2026-12-10)
 - JASS maps get the bundled 3.0.1 native declarations their scripts lack, although Warcraft III 1.29 refuses such scripts (2026-11-28)
 - Weapon target masks are unverified against Reforged: a written mask without a target bit targets nothing, except that writing back the value just read changes… (2026-11-27)
 - Item field rules are unverified against Reforged: values survive drops, `BlzItemAddAbility` needs a carrier, ground items give no ability handle, out-of-range… (2026-11-27)

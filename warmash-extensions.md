@@ -184,6 +184,8 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsFrameIsShown` | `(framehandle frame) -> boolean` | True when the frame and all its parents are visible. | 2026-12-08 | experimental |
 | `WmsFrameGetHiddenAncestor` | `(framehandle frame) -> framehandle` | The nearest hidden frame, from the frame itself upwards; nil if none. | 2026-12-08 | experimental |
 | `WmsFrameGetUnplacedAncestor` | `(framehandle frame) -> framehandle` | The nearest frame, itself upwards, left without points by a script; nil if none. | 2026-12-08 | experimental |
+| `WmsAddTether` | `(unit source, string sourceAttach, unit target, string targetAttach, string texturePath, real width) -> lightning` | Draws a swaying string between attachment points of two units; drawing only. | 2026-12-10 | experimental |
+| `WmsSetTetherCurve` | `(lightning, real bendFraction, real swayDistance) -> nothing` | Sets a tether's bow and wave; 0, 0 is straight. | 2026-12-10 | experimental |
 | `WmsFrameGetTextWidth` | `(framehandle frame) -> real` | Width of the wrapped text in frame units. | 2026-12-08 | experimental |
 | `WmsFrameGetTextHeight` | `(framehandle frame) -> real` | Height of the whole wrapped text, cut-off lines included. | 2026-12-08 | experimental |
 | `WmsFrameHasTexture` | `(framehandle frame) -> boolean` | True when a texture is set on a TEXTURE, BACKDROP or status bar frame. | 2026-12-08 | experimental |
@@ -665,6 +667,25 @@ if WmsLog ~= nil then WmsLog("boss phase 2") end
 
 `Stability` is `experimental` (may change without notice) or `stable`.
 
+## Tethers
+
+`WmsAddTether` is deliberately WarMash-only. It returns a `lightning` handle and changes drawing only.
+
+- Attach names ignore case and `Ref`; a missing or empty name uses chest, then origin, then chest height.
+- `width` is in world units: 0 or less gives 3, the maximum is 128.
+- `texturePath` `""` is the built-in teal placeholder, also used for a texture that cannot be loaded.
+- Terrain, units and doodads in front hide it. It is not drawn while either end is hidden or fogged.
+- Removed when either unit dies or is removed; a revive does not restore it. A null, dead or removed unit gives nil.
+- `DestroyLightning`, `SetLightningColor` and `GetLightningColorR/G/B/A` work; `MoveLightning` and `MoveLightningEx` return false.
+- `bendFraction` is the bow as a fraction of length (default 0.14, at most 1).
+- `swayDistance` is the wave size in world units (default 10, at most 256).
+- Negative values count as 0. `WmsSetTetherCurve` does nothing for other lightning.
+
+```lua
+local s = WmsAddTether(caster, "weapon", puppet, "chest", "", 3)
+WmsSetTetherCurve(s, 0.2, 10)
+```
+
 ## Sprite frame models
 
 The `WmsFrameSetSprite*` natives are deliberately WarMash-only. They change drawing only.
@@ -1123,7 +1144,7 @@ Named bone chains swing like hair, cloaks, tails or ropes, on units and effects.
 | Field | Meaning |
 |---|---|
 | `physics.version` | Required, 1. |
-| `name` | Optional label used in log lines. |
+| `name` | Optional label used in log lines and by `ties`. |
 | `bones` | Required node names, root to tip, ignoring letter case; each is the parent of the next. |
 | `mode` | Optional: `physics` (default, swings) or `wave` (steady sine motion). Any other value refuses the chain. |
 | `wave` | Object of wave settings, see below; on a `physics` chain it moves the pose the chain swings toward. |
@@ -1157,7 +1178,35 @@ Swinging chains can stay out of simple shapes on the body and above the ground. 
 | Chain `pointRadius` | 0 to 1000, default 0: thickness at each bone's far end; one number or one per bone. |
 | Chain `floor` | `true` keeps the chain above the unit's own height; default `false`. |
 
-Only bone end points collide, not the links between them, so squeezed or fast parts can still dip into a shape. `wave` mode chains do not collide.
+By default only bone end points collide, not the links between them. `wave` mode chains do not collide.
+
+Cloth such as a cloak can opt in to more collision. Since 2026-12-10.
+
+```json
+{ "version": 1, "physics": { "version": 1,
+  "colliders": [ { "name": "hips", "bone": "pelvis", "radius": 18 } ],
+  "chains": [
+    { "name": "cloakL", "bones": ["cloakL1", "cloakL2"], "linkCollision": true,
+      "outside": { "direction": [-1, 0, 0], "colliders": ["hips"] } },
+    { "name": "cloakR", "bones": ["cloakR1", "cloakR2"] }
+  ],
+  "ties": [ { "chains": ["cloakL", "cloakR"], "slack": 0.1 } ]
+} }
+```
+
+| Cloth field | Meaning |
+|---|---|
+| Chain `linkCollision` | `true` makes the links between points collide too; default `false`. |
+| Chain `outside` | Shapes the chain stays on one side of. |
+| `outside.direction` | Required: that side as `[x, y, z]` in model axes, not all zero; turns with the chain's parent node. |
+| `outside.colliders` | Required: shape names, tested one-sided, also if listed in `colliders`. |
+| `physics.ties` | Up to 64 ties that stop neighbouring chains from separating. |
+| Tie `chains` | Two different chain names, ignoring letter case; their first bones need the same parent. |
+| Tie `slack` | 0 to 10, default 0.1: allowed stretch, as a share of the bind pose distance. |
+
+- Use `outside` only where the inner side is clear, such as back panels; on front or side strips it pushes cloth over a lifted leg.
+- Ties only pull together. Fast or squeezed cloth can still dip slightly into a shape.
+- `wave` mode chains ignore `linkCollision` and `outside` and cannot be tied.
 
 Each bone in a wave rotates back and forth, a little later than the bone before it. Since 2026-12-08.
 

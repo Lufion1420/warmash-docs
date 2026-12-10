@@ -55,6 +55,8 @@ print(BlzGetUnitRealField(u, UNIT_RF_SPEED))   --> 337.5
 | `GetTerrainType` | unverified | The tile of the nearest terrain corner. |
 | `SetTerrainType` | stub | The ground does not change. |
 | `SetUnitPathing` | gap | Not implemented: the call does nothing. |
+| Natives taking a location, given nil or JASS `null` | bugfix | No longer raise an error. |
+| `CreateUnitAtLoc`, `CreateUnitAtLocByName`, `RectFromLoc` with a nil location | unverified | Units are created at (0,0); `RectFromLoc` reads a nil corner as 0,0. |
 
 ### Walkable surfaces
 

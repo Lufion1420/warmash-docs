@@ -154,7 +154,9 @@ Runs with `-qamem`, `-qadsverify` or `-qablpverify` are slow: never use them for
 | `WarMashQaEffectInfo(effect)` | Script and render state of an effect (JSON). |
 | `WarMashQaEffectScan(text)`, `WarMashQaEffectWatch(text, frames)` | Logs live effects whose model path contains the text. |
 | `WarMashQaAttachInfo(unitOrEffect)` | Attach state of a unit or effect, simulation and drawn positions (JSON). |
-| `WarMashQaBoneInfo(unitOrEffect, boneName)` | Drawn position of a model node and its bone physics state, including wave phase and collision contacts (JSON). |
+| `WarMashQaBoneInfo(unitOrEffect, boneName)` | Drawn position of a model node and its bone physics state, including wave phase, collision contacts and tie group (JSON). |
+| `WarMashQaTetherInfo(lightning)` | State of a `WmsAddTether` string: ends, curve points, lag, visibility, attach nodes (JSON). |
+| `WarMashQaProject(x, y, z)` | Screen position of a world point, in `WarMashQaReadPixels` pixels (JSON). |
 | `WarMashQaRenderEffects()` | Counts of live and stuck entries in the effect list (JSON). |
 | `WarMashQaDnc()` | State of the day and night light models (JSON). |
 | `WarMashQaModelInfo(path)`, `WarMashQaEffectCandidates()` | Model contents and preload candidates (JSON). |

@@ -190,6 +190,7 @@ Details:
 | A handler kills then revives the hero during a revive (instant respawn) | bugfix | The revive that ran last decides; a `ReviveHero` after a new death fires its own START. Not confirmed against Reforged. |
 | `ReviveHero` from a gold-refund handler near the food ceiling | bugfix | No longer refused; altar-paid food is not counted twice. |
 | Altar-queued hero whose Resurrection raise ends in a Reincarnation false death | bugfix | The altar entry is cancelled and refunded. |
+| Stand animation after `ReviveHero`, resurrection or upgrade cancel | bugfix | Plays at normal speed times `SetUnitTimeScale`; before, it stayed frozen until another animation. |
 | Altar revive cancel of a paid entry | unverified | The refunded food goes straight to the hero; no waiting train item takes it. |
 | Altar revive gold, lumber and time | bugfix | Capped by the `HeroMaxRevive*` gameplay constants. |
 | Altar revive lumber cost | unverified | Checks and charges the hero type's lumber cost; before, the gold cost was the base. |

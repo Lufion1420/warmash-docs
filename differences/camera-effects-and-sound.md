@@ -66,6 +66,13 @@ Effects attached to a unit ignore position, orientation and alpha. Images are no
 | `CreateImage` family | stored-only | State is kept; nothing is drawn. |
 | `TerrainDeformCrater`, `TerrainDeformRipple`, `TerrainDeformWave`, `TerrainDeformRandom`, `TerrainDeformStop`, `TerrainDeformStopAll` | stub | Do nothing; the four creators return a null handle, so the terrain never deforms. |
 
+### Lightning
+
+| Native | Status | What differs |
+|---|---|---|
+| `MoveLightningEx` | bugfix | Moves both ends of the bolt, the target included. |
+| `GetLightningColorR`, `G`, `B`, `A` | works | Return the bolt's colour; 0 for a nil or destroyed bolt. |
+
 ### Weather
 
 | Native | Status | What differs |

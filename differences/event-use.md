@@ -50,10 +50,10 @@ Spell getters keep the event's values in callbacks and sub-triggers. A `TimerSta
 |---|---|---|
 | `ForGroup`, `ForForce` and rect enumeration callbacks | bugfix | Spell getters keep the event's values; before, they read nil or 0. |
 | Filters of `GroupEnumUnits*` and other enumerations | bugfix | Spell getters keep the event's values; before, they read nil or 0. |
-| The filter given to `TriggerRegisterPlayerUnitEvent` | unverified | Reads the event's spell values; before, nil or 0. |
+| The filter given to `TriggerRegisterPlayerUnitEvent` | deliberate | Reads the event's real spell values; Reforged reads 0 and nil, as measured. |
 | `TriggerExecute` and `TriggerEvaluate` | bugfix | The other trigger reads the caller's spell values; before, nil or 0. |
 | Trigger conditions, actions, `ExecuteFunc` functions | works | Spell getters keep their values. |
-| `TimerStart` callbacks | unverified | Spell getters return nil or 0, and `GetSpellTargetLoc` a location at 0,0. |
+| `TimerStart` callbacks | unverified | Spell getters, including `GetSpellTargetLoc`, return nil or 0. |
 
 Other event getters, including damage and order getters, also keep their values everywhere above except in timer callbacks.
 
@@ -75,7 +75,7 @@ end)
 | Change-owner events | unverified | `GetTriggerPlayer` is the new owner in the unit form, the previous owner in the player form. |
 | Player unit events | unverified | Register for the previous owner (change owner), shop owner (sales) or selecting player (selection). |
 | `GetOrderPointX`, `GetOrderPointY` in a target order | unverified | Read 0; use the position of the target. |
-| `GetOrderPointLoc`, `GetSpellTargetLoc` in an unrelated unit event | unverified | Return a location at 0,0, not nil. |
+| `GetOrderPointLoc`, `GetSpellTargetLoc` in an unrelated unit event | bugfix | Return nil, not a location at 0,0, as measured in a damaged event. |
 | Instant item abilities | unverified | Spell events carry no target: target getters are nil or 0. |
 | Damage type setters in DAMAGED | unverified | Armor is already applied, so a new attack or damage type does not change the amount. |
 | Damage setters after a wait | unverified | Change nothing; getters still return the values of that hit. |

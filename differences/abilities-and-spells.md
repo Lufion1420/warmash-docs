@@ -49,6 +49,7 @@ BlzUnitHideAbility(hero, FourCC("A000"), false)
 | Cooldown and ability level natives in callbacks during `SPELL_EFFECT` | unverified | Loops, filters and `TriggerExecute` there retime the running cast's cooldown, like the handler. |
 | `BlzEndUnitAbilityCooldown` | bugfix | Also ends Channel cooldowns. |
 | `AbilityId`, `AbilityId2String` | stub | Always return 0 and an empty string. |
+| `UnitRemoveAbility` then `UnitAddAbility` during a cooldown | deliberate | The cooldown keeps running; Reforged resets it, as measured. Reset with `BlzEndUnitAbilityCooldown`. |
 
 ### Channel and spell events
 
@@ -76,7 +77,7 @@ BlzUnitHideAbility(hero, FourCC("A000"), false)
 | Channel: `Ncl5` (disable other abilities) | unverified | Greys only spell and item abilities. |
 | Channel: target art | gap | The target art is not spawned. |
 | `GetTriggerPlayer` in spell events | gap | Returns nil. |
-| `GetSpellTargetX`, `GetSpellTargetY`, `GetSpellTargetLoc` | unverified | The target point, else the target's position, else 0. |
+| `GetSpellTargetX`, `GetSpellTargetY`, `GetSpellTargetLoc` | unverified | The target point, else the target's position; without either, X and Y are 0, Loc nil. |
 | Spell events of the engine spells (Storm Bolt, Polymorph, Charm and similar) and the JSON ability-builder spells | works | CHANNEL and CAST at cast start, EFFECT at the cast point after mana and cooldown, FINISH and ENDCAST after the backswing; a cut gives ENDCAST only. |
 | Engine spells: caster hold time | bugfix | The caster is held for the cast point plus backswing, as measured for Storm Bolt; before, only the backswing. |
 | Engine spells: backswing delay, autocast, cut after EFFECT | unverified | Inferred from Channel behavior, not measured. |
