@@ -91,6 +91,7 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `state.wmpack` | Effect pack counters: packs opened, refused or missing; entries missing or unusable; bare paths; reads. |
 | `state.unitLights`, `state.sceneMdxLights`, `state.scriptLighting` | Unit light rows (day/night row included), model lights in the world, the script light tint and light zones. |
 | `state.distortion` | Screen distortion: enabled or off, depth rejection, frames copied, surfaces drawn, copy errors. |
+| `state.visionBlockers` | Vision blocker counters, the same fields as `WarMashQaVisionBlockerInfo()`. |
 | `iconPreload` | Icon loading progress and frame cost. |
 
 ## Frames and HUD
@@ -148,6 +149,9 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `WarMashQaShopInfo(unit[, player])` | What a shop sells and its stock (JSON). |
 | `WarMashQaItemInfo(item[, modelFilter[, mode]])` | How a ground item is drawn: model, scale, colour, visibility and picking (JSON). |
 | `WarMashQaQueueOrder(unit, orderId[, target])` | Queues an order (Shift) on a unit or widget target, or with no target; true when an ability took it (stop needs none). |
+| `WarMashQaVisionBlockerInfo()` | Vision blocker counters as a Lua table: `active`, `created`, `fogPasses`, `forcedFogPasses`, `filteredSightPasses`, `rejectedCells`. |
+| `WarMashQaFogAt(x, y)` | Local player's fog at a point: Lua table `raw` (0 visible, 127 explored, -1 masked), `gpu` (-1 none); nil off grid. |
+| `WarMashQaTimeFogPass(n)` | Runs 1 to 200 fog passes and returns mean microseconds (-1 without a game); changes fog state. |
 
 ## Effects, sound and performance
 

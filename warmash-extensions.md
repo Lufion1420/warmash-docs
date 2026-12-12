@@ -205,6 +205,13 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsDestroyAllLightZones` | `(real fadeOutSeconds)` | Fades out and removes every zone. | 2026-12-12 | experimental |
 | `WmsRaiseTerrain` | `(real x, real y, real radius, real edgeWidth, real height, real durationSeconds) -> terraindeformation` | Raises a flat plateau (negative height lowers) that stays until stopped. | 2026-12-12 | experimental |
 | `WmsShakeTerrain` | `(real x, real y, real radius, real amplitude, real durationSeconds) -> terraindeformation` | Shakes the ground up and down for a time, then leaves it unchanged. | 2026-12-12 | experimental |
+| `WmsCreateVisionBlockerCircle` | `(real x, real y, real radius, integer blockMode, real durationSeconds) -> integer` | Creates a circle zone and returns its id, 0 if refused; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
+| `WmsCreateVisionBlockerRect` | `(real minX, real minY, real maxX, real maxY, integer blockMode, real durationSeconds) -> integer` | Creates a rectangle zone and returns its id, 0 if refused; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
+| `WmsSetVisionBlockerCircle` | `(integer id, real x, real y, real radius) -> boolean` | Reshapes a zone into this circle; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
+| `WmsSetVisionBlockerRect` | `(integer id, real minX, real minY, real maxX, real maxY) -> boolean` | Reshapes a zone into this rectangle; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
+| `WmsMoveVisionBlocker` | `(integer id, real x, real y) -> boolean` | Moves a zone's centre and keeps its size; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
+| `WmsSetVisionBlockerPlayerExempt` | `(integer id, player whichPlayer, boolean exempt) -> boolean` | Makes one player's vision ignore the zone, or stop ignoring it; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
+| `WmsDestroyVisionBlocker` | `(integer id) -> boolean` | Removes a zone; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
 | `WmsCreateMultiboard` | `(table def) -> multiboard` (Lua only) | Builds a multiboard from one table and returns it; see [Multiboards](#multiboards). | 2026-12-12 | experimental |
 | `WmsMultiboardSetCell` | `(multiboard board, integer row, integer column, string text, string icon, real widthFrameUnits) -> boolean` | Changes one cell without an item handle; row and column count from 1. | 2026-12-12 | experimental |
 
@@ -799,6 +806,37 @@ local hill = WmsRaiseTerrain(0.0, 0.0, 512.0, 256.0, 200.0, 1.0)
 WmsShakeTerrain(0.0, 0.0, 768.0, 24.0, 2.0)
 -- later
 TerrainDeformStop(hill, 1000)
+```
+
+## Vision blockers
+
+A vision blocker is a circle or rectangle that unit sight cannot cross (smoke, mist, a bush). Lua and JASS.
+
+| Mode | Value | Effect |
+|---|---|---|
+| `WMS_VISION_BLOCK_BOTH_WAYS` | 1 | Units inside see nothing outside, units outside see nothing inside. |
+| `WMS_VISION_BLOCK_INSIDE_CANNOT_SEE_OUT` | 2 | Only units inside are blocked. |
+| `WMS_VISION_BLOCK_OUTSIDE_CANNOT_SEE_IN` | 3 | Only units outside are blocked. |
+
+- Accurate to one fog cell (128 units): a cell is inside when its centre is. Use a radius or half size of 192 or more.
+- No height: air units are blocked too. Outside units also lose the ground behind a zone they cannot see into.
+- Vision stays per player: what one of your units sees, all of them can target.
+- You always see your own units and those of shared-vision allies. Script fog modifiers and `FogEnable(false)` override zones.
+- An intervening zone ends a running attack when the attacker loses sight of the target, except that units already attacking each other keep fighting (the attack reveals the attacker).
+- Spells already cast and missiles in flight are not affected.
+- Create, set, destroy, exempt and expiry apply at the end of the tick; `WmsMoveVisionBlocker` at the next fog pass (once a second). Do not resize every tick.
+- `durationSeconds` above 0 removes the zone after that game time; 0, negative or NaN keeps it until destroyed.
+- A positive duration below one game tick lasts about one tick (same rounding as buffs).
+- Create returns 0 for NaN or infinite numbers, a radius of 0 or less, a zero-size rectangle, another mode, 256 active zones, or in `config()`.
+- Coordinates and radius are clamped to 1000000. A minimum above the maximum is swapped.
+- Nothing is drawn: show your own effect.
+- Simulation state: never call these inside `GetLocalPlayer()` blocks.
+
+```lua
+local mist = WmsCreateVisionBlockerCircle(0.0, 0.0, 384.0, WMS_VISION_BLOCK_BOTH_WAYS, 10.0)
+WmsSetVisionBlockerPlayerExempt(mist, Player(0), true)
+-- later
+WmsDestroyVisionBlocker(mist)
 ```
 
 ## Multiboards

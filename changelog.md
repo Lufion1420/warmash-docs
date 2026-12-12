@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): vision blocker zones… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsCreateMultiboard` (Lua) builds a multiboard from one table, and `WmsMultiboardSetCell` (Lua and JASS) changes one… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsRaiseTerrain` raises or lowers a plateau that `TerrainDeformStop` eases back, and `WmsShakeTerrain` shakes the… (2026-12-12)
 - `TerrainDeformCrater`, `TerrainDeformRipple`, `TerrainDeformWave`, `TerrainDeformRandom`, `TerrainDeformStop` and `TerrainDeformStopAll` now deform the visible… (2026-12-12)
