@@ -197,6 +197,12 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsSetSunLightTint` | `(real redMultiplier, real greenMultiplier, real blueMultiplier, real fadeSeconds)` | Multiplies the day/night model's sun colour ([details](#lighting)). | 2026-12-12 | experimental |
 | `WmsSetAmbientLightTint` | `(real redMultiplier, real greenMultiplier, real blueMultiplier, real fadeSeconds)` | Multiplies the day/night model's ambient colour. | 2026-12-12 | experimental |
 | `WmsResetGlobalLight` | `(real fadeSeconds)` | Fades both tints back to 1. | 2026-12-12 | experimental |
+| `WmsCreateLightZoneCircle` | `(real centerXWorldUnits, real centerYWorldUnits, real radiusWorldUnits, real edgeWidthWorldUnits, real redMultiplier, real greenMultiplier, real blueMultiplier, real redAddedFraction, real greenAddedFraction, real blueAddedFraction, real fadeInSeconds) -> integer` | Creates a round light zone and returns its id, or 0 ([details](#lighting)). | 2026-12-12 | experimental |
+| `WmsCreateLightZoneRect` | `(real minXWorldUnits, real minYWorldUnits, real maxXWorldUnits, real maxYWorldUnits, real edgeWidthWorldUnits, real redMultiplier, real greenMultiplier, real blueMultiplier, real redAddedFraction, real greenAddedFraction, real blueAddedFraction, real fadeInSeconds) -> integer` | Creates a rectangular light zone and returns its id, or 0. | 2026-12-12 | experimental |
+| `WmsSetLightZoneColor` | `(integer zoneId, real redMultiplier, real greenMultiplier, real blueMultiplier, real redAddedFraction, real greenAddedFraction, real blueAddedFraction, real fadeSeconds) -> boolean` | Fades a zone to new values; false for an unusable id. | 2026-12-12 | experimental |
+| `WmsMoveLightZone` | `(integer zoneId, real centerXWorldUnits, real centerYWorldUnits) -> boolean` | Moves a zone's centre at once; a rectangle keeps its size. | 2026-12-12 | experimental |
+| `WmsDestroyLightZone` | `(integer zoneId, real fadeOutSeconds) -> boolean` | Fades a zone out and removes it; false for an unusable id. | 2026-12-12 | experimental |
+| `WmsDestroyAllLightZones` | `(real fadeOutSeconds)` | Fades out and removes every zone. | 2026-12-12 | experimental |
 
 Details for stat bonuses:
 
@@ -728,12 +734,16 @@ if WmsCanUnitStandAt(hero, x, y) then SetUnitPosition(hero, x, y) end
 
 ## Lighting
 
-The global light tint colours units, doodads and terrain while time of day keeps working. It changes drawing only.
+The global tint colours the day/night light; light zones change the light in one area. Both change drawing only and give no vision.
 
 - Multipliers run from 0 to 4; NaN or a negative value counts as 1. Nothing gets brighter than full light.
-- `fadeSeconds` is in real seconds, at most 3600; NaN or a negative value counts as 0.
-- Safe inside `GetLocalPlayer()` blocks.
-- No effect on a map without a day/night model. The portrait is not tinted.
+- Fade times are real seconds, at most 3600; NaN or a negative value counts as 0.
+- Safe inside `GetLocalPlayer()` blocks. The portrait is not affected.
+
+### Global tint
+
+- Colours units, doodads and terrain while time of day keeps working.
+- No effect on a map without a day/night model.
 
 ```lua
 WmsSetSunLightTint(0.4, 0.4, 0.8, 3.0)     -- blue, dim sun over 3 seconds
@@ -742,7 +752,26 @@ WmsSetAmbientLightTint(0.6, 0.6, 1.0, 3.0)
 WmsResetGlobalLight(3.0)
 ```
 
-Local light zones (areas with their own light) are planned and not built yet.
+### Light zones
+
+A zone multiplies the light inside its shape and adds a colour, so it can light a black night area.
+
+- Added colour runs from 0 to 1 (1 is full light); NaN or a negative value counts as 0.
+- Full strength inside the shape; the edge fades outward over `edgeWidthWorldUnits`.
+- Overlapping zones multiply their multipliers and add their added colours.
+- Light is computed per vertex; terrain vertices are 128 units apart, so small zones between them barely show.
+- Use an edge width of 128 or more for a smooth edge on the ground.
+- HD models are not lit by zones.
+- At most 256 zones (ids 1 to 256); create returns 0 when full or when a coordinate is NaN.
+- Only the oldest 32 zones in view are drawn.
+- A zone that is fading out rejects set, move and destroy (false), and counts towards 256 until gone.
+- Ids and create results are per client; never use them for game logic in multiplayer.
+
+```lua
+local torch = WmsCreateLightZoneCircle(0.0, 0.0, 256.0, 256.0, 1.0, 1.0, 1.0, 0.6, 0.4, 0.2, 0.5)
+-- later
+WmsDestroyLightZone(torch, 1.0)
+```
 
 ## Sprite frame models
 
@@ -1344,8 +1373,6 @@ Watch out:
 - A syntax or runtime error keeps the old code of that file; handles it already created remain.
 
 ## Planned
-
-Local light zones (circle or rectangle areas with their own light) are planned; see [Lighting](#lighting).
 
 Direction only, no design yet: a Lua-facing custom UI API (beyond the Frame API that follows WC3) and WarMash's own extended native API on top of `common.j` and the `Blz*` natives.
 

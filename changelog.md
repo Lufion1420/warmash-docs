@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): light zones… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsSetSunLightTint`, `WmsSetAmbientLightTint` and `WmsResetGlobalLight` tint the day/night light on units, doodads… (2026-12-12)
 - Script hot reload for map development (Lua, VS Code extension **Run Map** or `warmash run --hotreload`): files whose first line is `--@hotreload` are reloaded… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsIsPointPathable` and `WmsCanUnitStandAt` ask whether a point is pathable or a unit could stand there now (2026-12-11)
