@@ -30,6 +30,10 @@ The Frame API works for script frames, and the stock parts that custom-UI maps m
 | Frame events: checkbox, edit box, slider, popup menu, mouse enter, leave, up and wheel | works | Fire; disabled frames fire none. |
 | Frame events MOUSE_DOWN, MOUSE_DOUBLECLICK, SPRITE_ANIM_UPDATE | deliberate | Never fire, as observed in WC3. |
 | Frame events DIALOG_ACCEPT, DIALOG_CANCEL | gap | Never fire: no dialog frame type. |
+| `BlzTriggerRegisterFrameEvent` in network games | bugfix | Fires on every machine; `BlzGetTriggerFrameValue` and `Text` are synced, `BlzFrameGet*` stays local. |
+| Frame event registration in network games | deliberate | Register outside `GetLocalPlayer()` blocks, or events can be dropped. |
+| Frame events caused by script in `GetLocalPlayer()` blocks | gap | Still fire on that machine only. |
+| Frame event text in network games | deliberate | Cut at 512 UTF-8 bytes. |
 | Keyboard focus after a click | gap | WC3's focus quirk is not modelled. |
 | `BlzGetLocalClientWidth`, `BlzGetLocalClientHeight` | deliberate | During replay playback they return the recorded window size. |
 

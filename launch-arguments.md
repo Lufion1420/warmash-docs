@@ -19,6 +19,7 @@ Inside `-Pargs`, paths must be absolute and contain no spaces (the string is spl
 |---|---|
 | `-loadfile <map>` | Starts the map directly. |
 | `-loadpacklist <packlist.json>` | Starts a map from a file list, without packing; use instead of `-loadfile` (last one wins). |
+| `-hotreload <folder>` | Development only: [script hot reload](warmash-extensions.html#hot-reload) with Ctrl+F5 or chat `-reload`. The VS Code extension passes it. |
 | `-window` | Starts windowed. |
 | `-nograb` | Does not catch the cursor (implied by `-qalog`). |
 
@@ -102,6 +103,7 @@ For tools that start the game and check how it ended.
 | `-1` | Normal close. |
 | `1` | The main (render) loop crashed; the stack trace goes to the error log (console with `-nolog`). |
 | `2` | A map could not start from the command line, the `warmash.home` folder is unusable, a protected mod failed, or a replay cannot be played. |
+| `4` | A network game (`-nethost`, `-netjoin`) or `-qa...` run found a Lua library with the wrong `pairs()` order. |
 
 A network or worker thread that dies does not end the game.
 

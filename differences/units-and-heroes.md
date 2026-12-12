@@ -58,8 +58,10 @@ Everyday unit and hero natives work. Several `Blz*Field` natives support only so
 | `BlzSetUnitRealField(UNIT_RF_CAST_POINT)`, `UNIT_RF_CAST_BACK_SWING` | works | Set per unit and used by casts; negative values become 0; kept across a morph (not confirmed in Reforged). |
 | `GetUnitCastPoint`, `GetUnitCastBackswingPoint` | bugfix | Return the per-unit value, not only the unit type's. |
 | `BlzGetUnitIntegerField` | partial | Hero, defense, armor, tint, bounty, level, targeting, regeneration, movement and some type fields work. |
-| `BlzSetUnitIntegerField` | partial | Classification, hero base stats, attribute, defense, armor, bounty, level and targeted-as work. |
-| `BlzSetUnitIntegerField` with `UNIT_IF_MOVE_TYPE` | gap | Returns false and changes nothing; Reforged 2.0.3 applies it, as documented. |
+| `BlzSetUnitIntegerField` | partial | Classification, hero base stats, attribute, defense, armor, bounty, level, targeted-as and movement type work. |
+| `BlzSetUnitIntegerField` with `UNIT_IF_MOVE_TYPE` | deliberate | Sets movement type, changing pathing, collision, air or ground targeting and fly height; see Details. |
+| `UNIT_IF_MOVE_TYPE` write refusals | deliberate | False for other values, structures, removed units, and units under Polymorph, Ensnare, knockup or snare. |
+| `UNIT_IF_MOVE_TYPE` write on invalid ground | deliberate | Moves the unit to a valid spot within 256, else returns false; hidden units included. |
 | `BlzSetUnitIntegerField` with `UNIT_IF_PRIMARY_ATTRIBUTE` | bugfix | Now applies, as Reforged 2.0.3 documents; see the hero stat fields below. |
 | `UNIT_IF_UNIT_CLASSIFICATION` writes | bugfix | Bit 128 is only Ancient and never blocks targeting; `IsUnitType(ANCIENT)` and ancient target lists read it, as measured. |
 | `UNIT_IF_UNIT_CLASSIFICATION` write replaces the field | bugfix | Writing 128 or 0 clears `IsUnitType(MECHANICAL)`, and 0 clears the type's own Ancient, as measured. |
@@ -85,6 +87,8 @@ Details:
 - Boolean fields: `urai`, `udec`, `ubdg`, `ulos`, `unbm`, `uhhb`, `uhhm`, `uhhd`, `uhom`, `uscb`, `usew`, `ushr`, `uatg`, `ufhp`; others read false.
 - Stored-only boolean fields: `ulos`, `uhhm`, `uhhd`, `uhom`, `uscb`, `usew`, `ushr`, `uatg`, `ufhp`.
 - Weapon index of the `BlzSet/GetUnit*` damage natives is 0 or 1; out of range a setter does nothing and a getter returns 0.
+- `UNIT_IF_MOVE_TYPE` values: 1 foot, 2 fly, 4 horse, 8 hover, 16 float, 32 amphibious. The same value returns true; a unit type change drops it.
+- `UNIT_IF_MOVE_TYPE` fly height is instant: own flying height if above 0, else 240. A flyer made ground lands at 0 until switched back.
 
 ### Hero stat and defense fields
 
@@ -92,7 +96,9 @@ Details:
 |---|---|---|
 | `ustc`, `uagc`, `uinc` (integer) | unverified | Read and write hero stats without bonuses; writes clamp to 0..1000000. |
 | `ustb`, `uagb`, `uinb` (integer) | unverified | Read hero stats with bonuses; setting them returns false. |
-| `ustm`, `uagm`, `uinm` (integer) | gap | Read 0, and setting returns false. |
+| `ustm` (integer) | bugfix | Reads base strength without bonuses, as measured at level 1. |
+| `uagm`, `uinm` (integer) | unverified | Read base agility and intelligence, like `ustm`. |
+| Setting `ustm`, `uagm`, `uinm` | deliberate | Writes the stat without bonuses, 0..1000000; Reforged set strength to 1, as measured for `ustm`. |
 | `ustp`, `uagp`, `uinp` (real) | unverified | Read and write the hero's own per-level growth, 0..1000, kept across a morph. |
 | Hero stat and growth fields on a non-hero | unverified | Stats read 0, growth reads the type's value, and setters return false. |
 | `upra` write | unverified | Takes 1 STR, 2 INT, 3 AGI on a hero; reset on unit type change. |
@@ -109,19 +115,21 @@ Details:
 | Native | Status | What differs |
 |---|---|---|
 | `ubba`, `ubdi`, `ubsi`, `ulba`, `ulbd`, `ulbs` (integer) | unverified | Read and write this unit's gold and lumber bounty base, dice and sides. |
-| `ulev` (integer) | unverified | Writes a non-hero's level; on a hero it reads the hero level and returns false. |
+| `ulev` on a non-hero | unverified | Reads and writes the unit's level. |
+| `ulev` write on a hero | deliberate | Acts like `SetHeroLevel`, false if lower; Reforged turned a written 5 into level 6, as measured. |
+| `SetHeroLevel` with a level below 1 or a nil unit | bugfix | Does nothing. |
 | `GetUnitLevel` after a `ulev` write | unverified | Returns the written level on non-heroes. |
-| `utar` (integer) | unverified | Replaces which target types this unit counts as. |
+| `utar` (integer) | bugfix | Replaces which target types this unit counts as; reads back the written number, as measured. |
 | `upri`, `uamn`, `udtm` (real) | unverified | Read and write this unit's priority, minimum attack range and death time. |
 | Long `udtm` on a hero | unverified | Also delays its death event, decay and altar revival. |
 | `uhpc`, `umpc` write (real) | unverified | Sets current life or mana; an unchanged value triggers no state events. |
 | `uhpc` write above 0 on a dead unit | unverified | Returns false and does not revive it. |
 | `ufyh` write (real) | unverified | Changes the fly height at once. |
 | `uhrt` write (integer) | stub | Returns true but the regeneration type does not change; reading works. |
-| `umvt`, `ufor`, `uori`, `uept`, `ulfi`, `ulfo` (integer) | unverified | Read only; setting returns false. |
+| `ufor`, `uori`, `uept`, `ulfi`, `ulfo` (integer) | unverified | Read only; setting returns false. |
 | `uerd`, `ufrd`, `umxp`, `umxr`, `urun`, `uwal`, `uslz`, `ushh`, `ushw`, `ushx`, `ushy`, `uocc` (real) | unverified | Read the unit type's value; setting returns false. |
 | Setting `usca`, `ussc`, `uclr`, `uclg`, `uclb`, `ucal`, `upar`, `ufmh` | gap | Returns false and changes nothing. |
-| Written bounty, `ulev`, `utar`, `upri`, `uamn`, `udtm` | unverified | Lost on unit type change. |
+| Written bounty, non-hero `ulev`, `utar`, `upri`, `uamn`, `udtm` | unverified | Lost on unit type change. |
 | Bounty, level, life, mana and other fields above on a removed unit | unverified | Writes return false and reads give 0. |
 
 ### Weapon fields
@@ -136,6 +144,7 @@ Details:
 | `uwu1` (show attack in UI) | partial | Stored and read back, but the info panel still shows attack 1. |
 | `ua1t`, `ucs1` integers | unverified | Follow `ConvertAttackType` and `ConvertWeaponType` order; out-of-range values return false. |
 | Weapon field value limits | unverified | Values outside the limits are clamped; NaN and infinity return false. |
+| `ua1d` read after an out-of-range write | bugfix | Reads the written number, as measured; damage rolls stay clamped. |
 
 ### Weapon fields: attacks enabled (`uaen`)
 

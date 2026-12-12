@@ -35,7 +35,7 @@ A missing getter fails at the call with an "had no native implementation" log li
 | Training and research finish: `*_TRAIN_FINISH`, `*_RESEARCH_FINISH` | works | `GetTrainedUnit`, `GetTrainedUnitType`, `GetResearched`, `GetResearchingUnit`; run inline, player event first, as measured. |
 | Construction finish: `*_CONSTRUCT_FINISH` | partial | `GetConstructedStructure` works; `GetTriggerPlayer` is nil. |
 | Training finish order | bugfix | `*_TRAIN_FINISH` handlers run first, then the rally order is issued to the trained unit, then the next queue item starts; a handler's own order on the unit is overridden by the rally order. |
-| Rally order id | bugfix | A unit trained with a point rally reports `851970` as in Reforged; rally on a unit or item target and altar revive still report `851971`. `OrderId2String(851970)` returns a name, Reforged none. |
+| Rally order id | bugfix | A unit trained with a point rally reports `851970` as in Reforged; rally on a unit or item target and altar revive still report `851971`. `OrderId2String(851970)` is "", as measured. |
 | `ISSUED_*_ORDER` events after training | unverified | Dispatched after same-tick train events even when the order came first; the Warcraft III order is not measured. |
 | Train and research start and cancel: `*_TRAIN_START`, `_TRAIN_CANCEL`, `*_RESEARCH_START`, `_RESEARCH_CANCEL` | works | START fires when paid production starts; CANCEL only on an explicit cancel, not on building death or removal. |
 | Upgrade: `*_UPGRADE_START`, `_CANCEL`, `_FINISH` | unverified | CANCEL (75% refund) only on explicit cancel, not on building death or removal; death refunds nothing; player event first. |
@@ -44,9 +44,8 @@ A missing getter fails at the call with an "had no native implementation" log li
 | Selection: `*_SELECTED`, `*_DESELECTED` | works | `GetTriggerUnit` and `GetTriggerPlayer` set. |
 | Ownership: `*_CHANGE_OWNER` | works | `GetChangingUnit`, `GetChangingUnitPrevOwner`; an Animate Dead takeover raises no event. |
 | Regions: `TriggerRegisterEnterRegion`, `TriggerRegisterLeaveRegion` | works | `GetEnteringUnit` or `GetLeavingUnit`, `GetTriggeringRegion`, `GetTriggerUnit`. |
-| Player: chat, key, mouse, end cinematic | works | Local player only for chat, key and mouse. |
-| Player leave: `EVENT_PLAYER_LEAVE` | partial | Raised only by `RemovePlayer` for a player other than the local one. |
-| Dialogs: `TriggerRegisterDialogEvent`, `TriggerRegisterDialogButtonEvent` | partial | `GetClickedDialog` and `GetClickedButton` work; `GetTriggerPlayer` is nil. |
+| Player: chat, key, mouse, end cinematic | works | Key and mouse are local only; chat fires on every machine in network games. |
+| Dialogs: `TriggerRegisterDialogEvent`, `TriggerRegisterDialogButtonEvent` | bugfix | `GetTriggerPlayer` is the clicking player; network clicks fire on every machine. |
 | Timer object: `TriggerRegisterTimerExpireEvent` | partial | Fires; `GetTriggerEventId` is null, also in `TimerStart` callbacks. |
 | Timer interval: `TriggerRegisterTimerEvent` | unverified | Fires with event id and triggering trigger; `GetExpiredTimer` is null. |
 | `TriggerRegisterVariableEvent` | partial | Watches JASS globals only; a Lua map global raises an error. |
@@ -65,6 +64,7 @@ A missing getter fails at the call with an "had no native implementation" log li
 | `TriggerRegisterPlayerAllianceChange` | works | Fires only when that alliance type really changes; no getter tells which type or other player. |
 | `EVENT_PLAYER_DEFEAT`, `EVENT_PLAYER_VICTORY`, `EVENT_GAME_VICTORY`, `EVENT_GAME_END_LEVEL`, `EVENT_GAME_LOADED`, `EVENT_GAME_SAVE` | gap | Never fire. |
 | `TriggerRegisterGameEvent` | stub | The registration is dropped with one log line, so the trigger never fires from it. |
+| Player leave: `EVENT_PLAYER_LEAVE` | gap | Never fires: neither `RemovePlayer` (not measured in Warcraft III) nor a network disconnect raises it. |
 | `EVENT_PLAYER_ARROW_*`, `EVENT_PLAYER_SYNC_DATA` | gap | Never fire; `BlzGetTriggerSyncData`, `BlzGetTriggerSyncPrefix` and `BlzTriggerRegisterPlayerSyncEvent` are missing. |
 | `TriggerRegisterUnitStateEvent`, `GetEventUnitState` | works (MANA and max states unverified) | Edge-triggered, EQ never fires, registering fires nothing; measured for life. A death hit fires it after the death; regen events are queued. |
 | `TriggerRegisterGameStateEvent` | partial | Only time of day; other states raise an error. |
@@ -87,7 +87,7 @@ A missing getter fails at the call with an "had no native implementation" log li
 | `BlzSetEventDamage` after `TriggerSleepAction` | deliberate | Ignored; Reforged leaves life unchanged but `GetEventDamage` reads the new value, as measured. |
 | `BlzSetEventAttackType`, `BlzSetEventDamageType`, `BlzSetEventWeaponType` after a wait; all four setters in `ExecuteFunc` | unverified | Change nothing, type setters return false, logged once. |
 | `TriggerSleepAction`, `TriggerWaitForSound` in an `ExecuteFunc` function | unverified | Always wait, even if the caller's trigger has `TriggerWaitOnSleeps` false. |
-| `GetTriggerPlayer` in spell, order, pickup, drop, use-item, dialog, region, widget death and construction-finish events | gap | Returns nil. |
+| `GetTriggerPlayer` in spell, order, pickup, drop, use-item, region, widget death and construction-finish events | gap | Returns nil. |
 | `GetTriggerWidget` in spell events | gap | Returns nil; order, item, hero and construction events set it. |
 | `GetKillingUnit`, `GetDyingUnit` | works | Valid in death events only; the killer is nil for script kills such as a max life of 0. |
 | `GetAttacker` | works | Valid in attack events only; nil in damage events (use `GetEventDamageSource`). |

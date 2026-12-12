@@ -77,7 +77,11 @@ Field values belong to one item, not its type. Model, scale and tint writes chan
 | Native | Status | What differs |
 |---|---|---|
 | `BlzGetItemBooleanField`, `BlzGetItemIntegerField`, `BlzGetItemRealField`, `BlzGetItemStringField` and the `BlzSetItem...Field` forms | unverified | Per item; values survive drop, give, slot swap, death drop and revive. |
-| Refused item field writes | unverified | Unknown or wrong field, max HP below 1, armor type outside 0 to 5, NaN and infinity. |
+| Refused item field writes | unverified | Unknown or wrong field, negative max HP, NaN and infinity. |
+| `ITEM_IF_MAX_HIT_POINTS` set to 0 | bugfix | Accepted; life reads 0 but the item stays and can be picked up, as measured. |
+| `ITEM_IF_ARMOR_TYPE` outside 0 to 5 | bugfix | Stored and reads back as written, as measured. |
+| `ITEM_IF_TINTING_COLOR_RED` outside 0 to 255 | bugfix | Keeps the low byte: -1 reads 255, 256 reads 0, as measured. |
+| Green, blue and alpha item tint outside 0 to 255 | unverified | Keep the low byte, like red. |
 | `ITEM_IF_PRIORITY`, `ITEM_BF_INCLUDE_AS_RANDOM_CHOICE` | stored-only | Stored and read back only; nothing is picked differently. |
 | `ITEM_SF_MODEL_USED`, `ITEM_RF_SCALING_VALUE`, `ITEM_IF_TINTING_COLOR_RED`, `GREEN`, `BLUE`, `ALPHA` | bugfix | Change the ground item; portrait, inventory icon, shadow and selection circle keep the type's look. |
 | `ITEM_RF_SCALING_VALUE`, item tint values | unverified | A written scale or tint channel, alpha included, replaces the type's; scale draws within 0 to 1000, reads back unchanged. |
@@ -88,8 +92,11 @@ Field values belong to one item, not its type. Model, scale and tint writes chan
 | Item tint under HD shaders, item scale on sphere hit shapes | gap | Both are ignored (from reading the code, not tested). |
 | `BlzGetItemIntegerField` (armor type, tint), `BlzSetItemBooleanField` (perishable, powerup, random choice) | bugfix | Now answered and accepted; before they returned 0 or false. |
 | `GetItemLevel`, `IsItemPawnable`, `IsItemPowerup` | bugfix | Read the individual item; `IsItemPawnable` ignored `SetItemPawnable` before. |
-| `BlzItemAddAbility` | unverified | Needs a carrier; false on the ground, for duplicates and for unknown or uncreatable abilities. |
-| `BlzGetItemAbility`, `BlzGetItemAbilityByIndex` | unverified | Nil on a ground item or removed holder; a new handle after each pickup. |
+| `BlzItemAddAbility` | works | True on a ground item, as measured; false for duplicates and for unknown or uncreatable abilities. |
+| `BlzItemAddAbility` on a ground item: next holder | unverified | The item keeps the ability; the next holder gets it, with written level field values. |
+| `BlzGetItemAbility`, `BlzGetItemAbilityByIndex` on a ground item | deliberate | Return an ability added there, else nil; Reforged returned nil, as measured. |
+| `BlzGetItemAbility`, `BlzGetItemAbilityByIndex` | unverified | Nil for a removed holder; abilities created at pickup get a new handle each time. |
+| Level field writes on item abilities | deliberate | Act at once on carried items; life and mana bonus writes change the carrier. |
 | `BlzItemRemoveAbility` | works | Removes the ability from the item. |
 | Field and item ability natives on a removed item | unverified | Getters return defaults; setters, adding and removing return false. |
 | `SetWidgetLife` on an item with 0 or less | unverified | Fires death events, drops a carried item and removes its collision; handlers run after the drop. |
@@ -99,6 +106,5 @@ Field values belong to one item, not its type. Model, scale and tint writes chan
 
 Details:
 
-- Tint values are clamped to 0 to 255.
-- `ITEM_IF_ARMOR_TYPE` uses the `ConvertArmorType` numbers 0 to 5.
+- `ITEM_IF_ARMOR_TYPE` uses the `ConvertArmorType` numbers 0 to 5; other numbers are only stored.
 - Each refused field is logged once.

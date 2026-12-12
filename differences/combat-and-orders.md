@@ -13,6 +13,7 @@ Attack orders end when the target can no longer be attacked. A paused unit still
 
 | Native | Status | What differs |
 |---|---|---|
+| `OrderId2String` of 851968 to 852678 without an order name | bugfix | Returns "", including smart variants 851970 and 851975, as measured for 851970. |
 | `IssueTargetOrder`, `IssueTargetOrderById` attack or move on a unit in fog or under the black mask | bugfix | Returns true and walks there, as measured in Reforged. |
 | `IssueTargetOrder` smart on an unseen enemy | bugfix | Returns false, as measured; also false for a fogged ally without shared vision and an undetected invisible enemy (inferred). |
 | `IssueTargetOrder` attack on an undetected invisible unit | deliberate | Returns false; Reforged returns true but the unit never hits. |
@@ -110,6 +111,7 @@ The buff filter natives use a mostly inferred classification table: check the bu
 | `UnitRemoveAbility(unit, buffId)` | bugfix | Removes every instance, not only the first. |
 | Slow (`Aslo`) on re-level of a disabled ability | bugfix | No longer errors. |
 | `UnitApplyTimedLife` | works | A later call replaces the timer without killing the unit. |
+| Dispel filters on a map-defined Thunder Clap buff | bugfix | Counts as negative magic, taken from the ability that applies it. |
 | `UnitApplyTimedLife` with 0, negative or huge durations | bugfix | 0 or negative expires on the next tick; huge values no longer overflow. |
 | `UnitApplyTimedLife` target art | bugfix | No target art is shown. |
 | Buff and ability gain or loss events | deliberate | Warcraft III has none; WarMash adds `WMS_EVENT_UNIT_BUFF_RECEIVED` and three more (see the WarMash extensions page). |

@@ -83,10 +83,14 @@ Details:
 
 | Native | Status | What differs |
 |---|---|---|
-| `ORIGIN_FRAME_CHAT_MSG` | bugfix | The real chat area; lines fade after 10 s; local only. |
+| `ORIGIN_FRAME_CHAT_MSG` | bugfix | The real chat area; lines fade after 10 s; network games show every player's lines. |
 | `BlzDisplayChatMessage` | gap | Not implemented. |
-| `TriggerRegisterPlayerChatEvent`, `GetEventPlayerChatString`, `GetEventPlayerChatStringMatched` | works | Fire from the local player's chat; chat is not sent over the network. |
+| `TriggerRegisterPlayerChatEvent`, `GetEventPlayerChatString`, `GetEventPlayerChatStringMatched` | bugfix | In network games, fire on every machine for the sender, after a few ticks. |
+| Chat length in network games | deliberate | Lines are cut at 512 UTF-8 bytes. |
 | `DisplayTextToPlayer` duration | bugfix | `len*0.1 + 3` seconds, as in WC3. |
+| `SetTextTagVelocity` | bugfix | UI units per second, same scale as text sizes; screen height 0.6. Exact Warcraft III scale not confirmed. |
+| `SetTextTagColor`, `SetTextTagFadepoint` | bugfix | Alpha survives the fade; a fadepoint at or past the lifespan no longer divides by zero. |
+| `SetTextTagPosUnit` | bugfix | No longer crashes on a unit without a model. |
 
 ### Multiboards and quests
 

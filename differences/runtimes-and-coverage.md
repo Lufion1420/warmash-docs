@@ -21,9 +21,21 @@ Lua 5.3 with 64-bit integers. A declared but missing native returns nil and logs
 | `ExecuteFunc` | gap | Queued, not run at once (see [event getters](event-getters.html)); an unknown name is logged once. |
 | `SetRandomSeed`, `math.randomseed` | gap | Not implemented: logs the missing-native line, so seeding has no effect. |
 | `TriggerSleepAction` outside a trigger action | unverified | The callback ends with one logged traceback. |
-| Handles as weak-table keys | unverified | The key can vanish while the handle lives. |
+| `pairs`, `next`, `table.sort` ties | bugfix | Same order on every computer, independent of garbage collection, apart from the cases listed below. |
+| Handles in weak tables | deliberate | Entries stay until your script removes them; Warcraft III behaviour is unverified. |
+| `tostring` of frames and other handles without an engine id | bugfix | Stays the same while the object lives. |
+| Local-only new keys | gap | A new table, function, coroutine or frame first used as a key there can change later `pairs` order. |
+| `tostring` of tables and functions | gap | Prints an address that differs between computers. |
+| `__gc`, weak tables of tables or functions | gap | Timing differs between computers; side effects or later order can differ. |
+| `os.clock`, `os.time`, `os.date` | gap | Read the local clock, so values differ between computers. |
+| Platform | gap | Lua maps need 64-bit Windows for now; Linux and macOS are planned. |
 | `GetLocalPlayer()` stored at load time | unverified | Should work in WarMash; in Reforged call it at use time. |
 | `CreateTimer`, `CreateGroup` in `config()` | works | Implemented. |
+
+Details:
+
+- Weak tables: delete entries for removed units yourself, or memory keeps growing.
+- Local-only means code only one computer runs, such as `GetLocalPlayer()` blocks and input events.
 
 ## JASS runtime
 

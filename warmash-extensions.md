@@ -186,6 +186,10 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsFrameGetUnplacedAncestor` | `(framehandle frame) -> framehandle` | The nearest frame, itself upwards, left without points by a script; nil if none. | 2026-12-08 | experimental |
 | `WmsAddTether` | `(unit source, string sourceAttach, unit target, string targetAttach, string texturePath, real width) -> lightning` | Draws a swaying string between attachment points of two units; drawing only. | 2026-12-10 | experimental |
 | `WmsSetTetherCurve` | `(lightning, real bendFraction, real swayDistance) -> nothing` | Sets a tether's bow and wave; 0, 0 is straight. | 2026-12-10 | experimental |
+| `WmsShowTextAtUnit` | `(unit whichUnit, string text, integer colorArgb, real fontSizeGui, real riseSpeedGui, real durationSeconds, player onlyForPlayer) -> texttag` | Shows centred floating text that follows the unit, hidden while the unit is not drawn; drawing only. | 2026-12-11 | experimental |
+| `WmsShowTextAtPoint` | `(real x, real y, real zOffsetWorld, string text, integer colorArgb, real fontSizeGui, real riseSpeedGui, real durationSeconds, player onlyForPlayer) -> texttag` | Shows centred floating text at a map point; drawing only. | 2026-12-11 | experimental |
+| `WmsIsPointPathable` | `(real x, real y, pathingtype whichType) -> boolean` | True when the point is pathable for the type now; units are not counted. | 2026-12-11 | experimental |
+| `WmsCanUnitStandAt` | `(unit whichUnit, real x, real y) -> boolean` | True when the unit could stand at the point now, other units included. | 2026-12-11 | experimental |
 | `WmsFrameGetTextWidth` | `(framehandle frame) -> real` | Width of the wrapped text in frame units. | 2026-12-08 | experimental |
 | `WmsFrameGetTextHeight` | `(framehandle frame) -> real` | Height of the whole wrapped text, cut-off lines included. | 2026-12-08 | experimental |
 | `WmsFrameHasTexture` | `(framehandle frame) -> boolean` | True when a texture is set on a TEXTURE, BACKDROP or status bar frame. | 2026-12-08 | experimental |
@@ -684,6 +688,39 @@ if WmsLog ~= nil then WmsLog("boss phase 2") end
 ```lua
 local s = WmsAddTether(caster, "weapon", puppet, "chest", "", 3)
 WmsSetTetherCurve(s, 0.2, 10)
+```
+
+## Floating text
+
+`WmsShowTextAtUnit` and `WmsShowTextAtPoint` make a text tag in one call. They are deliberately WarMash-only and change drawing only.
+
+- `fontSizeGui` and `riseSpeedGui` are the World Editor's font size and speed numbers.
+- `colorArgb` is `0xAARRGGBB`; the text fades over the last third of the duration.
+- `durationSeconds` of 0 or less keeps the text until `DestroyTextTag`; otherwise it is freed by itself.
+- `onlyForPlayer` nil shows it to everyone.
+- At a unit, the text is not drawn while the unit is not (hidden, loaded, fogged or invisible to the local player). It still ages and expires; `SetTextTagVisibility` is not changed.
+- At a unit, the text stays at the last spot when the unit dies or is removed. A null, dead or removed unit gives nil.
+- The result is an ordinary `texttag`, so the text tag natives work on it; `SetTextTagPos` ends the following.
+- WarMash sets no limit on the number of tags.
+
+```lua
+WmsShowTextAtUnit(hero, "+50", 0xFFFFD700, 10, 64, 2, nil)
+```
+
+## Pathing queries
+
+`WmsIsPointPathable` and `WmsCanUnitStandAt` change nothing. Both return true for "yes, pathable", unlike the inverted `IsTerrainPathable`.
+
+- `WmsIsPointPathable` counts terrain and building or destructable footprints, not units.
+- Its types are walkability, flyability, buildability, floatability and amphibious (walkable or floatable). Bridge decks are walkable, never buildable.
+- It returns false off the map, for NaN, and for a nil or unsupported type.
+- `WmsCanUnitStandAt` uses the current movement type (overrides included), collision size, deck layer and other blocking units, never the unit itself.
+- A structure follows the whole build placement rule. A spot overlapping its own footprint elsewhere counts as blocked.
+- A unit with no movement type gets true anywhere on the map, deep water and cliffs included.
+- It returns false for a nil or removed unit and off the map. It does not search for a nearby free spot.
+
+```lua
+if WmsCanUnitStandAt(hero, x, y) then SetUnitPosition(hero, x, y) end
 ```
 
 ## Sprite frame models
@@ -1260,6 +1297,30 @@ A `.wmpack` file bundles models with their textures and sidecars, and works like
 | Path without an entry | `Shot.wmpack` alone loads nothing and logs one line. |
 | Errors | A missing or broken pack logs one `[wmpack]` line; a missing entry acts like a missing file. |
 | Packer | WarMash ships no packer for map authors. |
+
+## Hot reload
+
+For map development, Lua only: the running game takes edited scripts without a restart. Not in Warcraft III.
+
+- **Start:** **Run Map** in the WarMash VS Code extension, or `warmash run --hotreload`.
+- **Mark:** make `--@hotreload` the first line of each file that may reload.
+- **Reload:** save, then press **Ctrl+F5** in the game or type `-reload` in the chat.
+- **Off:** normal play, network games and replay playback. A hot-reload game records no replay.
+
+What objects that already exist pick up:
+
+| Picked up | Not picked up |
+|---|---|
+| New methods and fields on global tables and classes | Closures made in constructors (new objects get the new ones) |
+| A named function already given to a timer or trigger action | Anonymous functions already given to a timer or trigger |
+| Values the file assigns while loading (counters reset) | Local copies, such as `local f = Spell.damage` |
+
+Watch out:
+
+- A function also held in a second place keeps its old code in existing timers if only one holder changed.
+- Timers, triggers and other handles created while the file loads can run twice; the game warns.
+- A changed unmarked file, or a new file, shows "restart needed".
+- A syntax or runtime error keeps the old code of that file; handles it already created remain.
 
 ## Planned
 

@@ -45,7 +45,8 @@ BlzUnitHideAbility(hero, FourCC("A000"), false)
 | Shadow Strike slow and hit | bugfix | No error on hit; the slow always ends (buff removal, `UnitRemoveBuffs` or expiry). |
 | `UnitAddAbility` with a null unit or a duplicate | bugfix | Returns false without an error. |
 | `GetSpellAbility`, `GetSpellTargetDestructable`, `GetSpellTargetItem`, `BlzGetUnitAbilityCooldown`, `BlzGetUnitAbilityManaCost`, `BlzGetAbilityCooldown`, `UnitResetCooldown`, `GetWidgetLife`, `SetWidgetLife` | works | `UnitResetCooldown` also ends item cooldowns; `SetWidgetLife` is capped at max life. |
-| `BlzSetUnitAbilityCooldown` | partial | Works for Channel and engine spells; stored-only for other ability kinds. |
+| `BlzSetUnitAbilityCooldown` | partial | Applies at once; a running cooldown keeps its time, except in the cast's own `SPELL_EFFECT`. |
+| `BlzSetUnitAbilityManaCost` | works | Applies at once at the current level; levels past the ability's count are refused. |
 | Cooldown and ability level natives in callbacks during `SPELL_EFFECT` | unverified | Loops, filters and `TriggerExecute` there retime the running cast's cooldown, like the handler. |
 | `BlzEndUnitAbilityCooldown` | bugfix | Also ends Channel cooldowns. |
 | `AbilityId`, `AbilityId2String` | stub | Always return 0 and an empty string. |

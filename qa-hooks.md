@@ -67,6 +67,7 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | Field | What it holds |
 |---|---|
 | `exit.missingNatives`, `missingNativeCalls`, `stubNativeCalls` | Missing and stub natives with call counts. |
+| `hotReloadsOk`, `hotReloadFailures`, `hotReloadRestartNeeded` | Only with `-hotreload`: reloaded files, failed reloads, files that need a restart. |
 | `map`, `mapStartFailed` | A packlist map shows as `packlist:<path>`; the event reports a map that could not start. |
 | `exit.missingNativesInjected`, `missingNativesInjectedNames` | JASS maps: unimplemented natives among the added 3.0.1 declarations, not in `missingNativesDeclared`. |
 | `exit.offThreadReads`, `blpAsync.deferredReads`, `soundAsync.deferredReads` | Archive reads done off the render thread, and reads deferred to workers. |
@@ -78,7 +79,7 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `state.worstFrame.unitCreate`, `unitResponses` | Unit creation cost per part; unit response sound counters (plays, late or silent plays, dropped files). |
 | `state.worstFrame.frameTexture`, `gcCount`, `gcMs`, `gcByCollector` | `BlzFrameSetTexture` cost per part in the slowest frame; JVM collections since map load. |
 | `hud` | World frame, hero buttons, tooltip, buff bar, multiboard, chat, FPS text. |
-| `state.healthBars` | Floating bars and text tags. |
+| `state.healthBars` | Floating bars and text tags. Text tags include `centered`, `followUnit`, `baseAlpha`, `velocityScreen`. |
 | `damageEvents` (exit) | Counts and last values of damage events. |
 | `mapLoaded.phases`, `loadCost` | Load time by phase and cost bucket. |
 | `mapLoaded.loadDetail`, `exit.loadDetail` | BLP decode steps, sound read and decode (5 slowest), paths of missing textures (`imageInputNull`). |
@@ -132,6 +133,8 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `-qaplace <s> <rawcode> <dx> <dy>`, `-qabuildmode <s> <rawcode> <hold>` | Building placement checks and build mode. |
 | `WarMashQaUnitInfo(u[, detail])` | Unit state: screen position, guard, pause, buffs, speed and more (JSON). |
 | `WarMashQaKeyPress(name)`, `WarMashQaChat(line)`, `WarMashQaChatType(text)` | Key presses and chat input. |
+| `WarMashQaKeyPress("Ctrl+<key>")` | Presses the key with Control held, for example `"Ctrl+F5"`. |
+| `WarMashQaHotReloadState()` | Two numbers: the build generation in the `-hotreload` folder and the one the last reload saw; 0, 0 without it. |
 | `WarMashQaTargetClick`, `WarMashQaPointerPress`, `WarMashQaPointerRelease` | Clicks at a world point or unit. |
 | `WarMashQaTargetClick(x, y, right, z)` | The optional `z` clicks at that height instead of the terrain (JSON). |
 | `WarMashQaWalkable(op, ...)` | Read only (JSON): `"at", x, y`; `"dest"`, `"item"` or `"unit"` with a handle; `"projectiles"`. |

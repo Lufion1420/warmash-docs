@@ -11,6 +11,11 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script hot reload for map development (Lua, VS Code extension **Run Map** or `warmash run --hotreload`): files whose first line is `--@hotreload` are reloaded… (2026-12-12)
+- Script API (WarMash-only, experimental): `WmsIsPointPathable` and `WmsCanUnitStandAt` ask whether a point is pathable or a unit could stand there now (2026-12-11)
+- Script API (WarMash-only, experimental): `WmsShowTextAtUnit` and `WmsShowTextAtPoint` show centred floating text in one call, following a unit or at a point (2026-12-11)
+- `BlzSetUnitIntegerField` with `UNIT_IF_MOVE_TYPE` now changes a unit's movement type (pathing, collision, air or ground targeting, fly height) (2026-12-11)
+- `BlzSetUnitAbilityManaCost` (levels past the ability's count are refused) (2026-12-11)
 - Script API (WarMash-only, experimental): `WmsAddTether` draws a curved, swaying string between attachment points of two units, and `WmsSetTetherCurve` sets its… (2026-12-10)
 - Model effect sidecar (WarMash-only, experimental): opt-in cloth collision for swinging bone chains (2026-12-10)
 - Model effect sidecar (WarMash-only, experimental): swinging bone chains can collide with spheres and capsules and a floor… (2026-12-08)
@@ -183,6 +188,16 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Changed
 
+- Lua maps: handles in weak tables are now kept until the script removes them, so delete entries for removed units yourself (Warcraft III behaviour unverified) (2026-12-12)
+- Lua maps need 64-bit Windows for now (Linux and macOS planned) (2026-12-12)
+- Ability field writes now act at once on running Slow, Bloodlust, Unholy Frenzy, Ensnare and Avatar buffs (durations stay) and on ability-builder abilities (2026-12-11)
+- Ability field writes on built-in auras now apply on the next tick (2026-12-11)
+- Script-written summon, target, wave, corpse and item level counts are limited to 0..1000, and ability-builder `for`/`while` loops stop at 1000 runs (2026-12-11)
+- `Inc`, `Dec` and `SetUnitAbilityLevel` at an unchanged level no longer re-apply anything (2026-12-11)
+- `BlzSetAbility*Field`, `*LevelField` and `BlzSetUnitAbilityCooldown` now apply at once, no level refresh needed (2026-12-11)
+- Item life and mana bonus field writes now change the carrying unit (2026-12-11)
+- Items: `BlzItemAddAbility` now works on an item lying on the ground, as measured (2026-12-11)
+- `BlzSetUnitIntegerField` now writes `UNIT_IF_STRENGTH_PERMANENT`, `_AGILITY_` and `_INTELLIGENCE_` (the stat without bonuses) and a hero's `UNIT_IF_LEVEL`… (2026-12-11)
 - Script API (WarMash-only): stat bonus critical hits apply to auto attack hits only, never to a missed hit (2026-12-07)
 - Script API (WarMash-only): `WmsUnitKnockup` and `WmsUnitDropFromAir` follow a power 2.5 curve instead of a parabola, so units hang longer at the top (2026-12-07)
 - Silence (all sources) and item abilities: free perishable or powerup item spells and free potions stay usable and uninterrupted (2026-12-07)
@@ -250,6 +265,23 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- Network games: chat events, dialog clicks and frame events now fire on every machine with the acting player, and every player sees every chat line, a few ticks… (2026-12-12)
+- `DialogAddButton` returns the button, and `GetTriggerPlayer` in dialog and dialog-button events is the clicking player (2026-12-12)
+- Lua maps: `pairs()`, `next()` and `table.sort` ties now give the same order on every computer, whenever the garbage collector runs (2026-12-12)
+- Lua maps: `tostring` of frames and other handles without an engine id stays the same while the object lives (2026-12-12)
+- `RemovePlayer` now applies on every machine, the local player included, so network games no longer diverge (2026-12-12)
+- `RemoveUnit` on a living building frees its pathing footprint at once instead of leaving it blocked (2026-12-11)
+- `SetTextTagVelocity` now moves text in UI units per second, the same scale as text sizes, instead of pixels (2026-12-11)
+- Text tags keep their `SetTextTagColor` alpha through the fade, a fadepoint at or past the lifespan no longer divides by zero, and `SetTextTagPosUnit` no longer… (2026-12-11)
+- Levelling Roar or Battle Roar no longer turns the bonus negative (2026-12-11)
+- A map-defined Thunder Clap buff now counts as negative magic for buff filters and dispels (2026-12-11)
+- Item ability level changes update mana bonus, heal, mana regain, tomes, cargo range and repair ratios (2026-12-11)
+- `SetUnitAbilityLevel`, `Inc` and `Dec` called while a field write is refreshing now take effect afterwards (2026-12-11)
+- `SetHeroLevel` with the minimum integer no longer raises the hero to the maximum level, and a nil unit no longer raises an error (2026-12-11)
+- Ability field natives on a removed ability's handle now refuse: setters return false, getters give 0 or "", as measured in Reforged (2026-12-10)
+- `OrderId2String` returns "" for smart variants and unnamed ability order ids (2026-12-10)
+- Unit fields: `UNIT_IF_STRENGTH_PERMANENT` reads base strength, targeted-as and weapon dice read back the written number (2026-12-10)
+- `BlzSetItemIntegerField` follows Reforged for max HP 0 (item kept), armor type outside 0 to 5 (stored) and tint (low byte) (2026-12-10)
 - `GetOrderPointLoc` and `GetSpellTargetLoc` return nil, not a location at (0,0), when there is no order point or spell target, as measured in Reforged for the… (2026-12-10)
 - Natives that take a location no longer raise an error when given nil or JASS `null` (2026-12-10)
 - `MoveLightningEx` now moves both ends of a bolt (2026-12-10)

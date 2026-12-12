@@ -81,7 +81,8 @@ end)
 | Damage setters after a wait | unverified | Change nothing; getters still return the values of that hit. |
 | `GetTriggerEventId` for timer objects and frames | gap | Nil after `TimerStart`, `TriggerRegisterTimerExpireEvent` and `BlzTriggerRegisterFrameEvent`. |
 | `TimerStart` callback | unverified | Unit and player event getters are nil; keep values in locals or tables. |
-| Selection, mouse, key, chat, dialog and frame events | partial | Raised for the local player only. |
+| Selection, mouse and key events | partial | Raised for the local player only. |
+| Chat, dialog and frame events | bugfix | In network games, fire on every machine with the acting player. |
 
 ## Same value under two names
 

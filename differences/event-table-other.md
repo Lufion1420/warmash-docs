@@ -25,7 +25,7 @@ Everything that is not a unit event, then every way to register an event. Quick 
 | `EVENT_PLAYER_KEY_DOWN`, `EVENT_PLAYER_KEY_UP` | yes | `BlzGetTriggerPlayerKey`, `BlzGetTriggerPlayerMetaKey`, `BlzGetTriggerPlayerIsKeyDown` |
 | `EVENT_PLAYER_KEY` | partial | Never reported as the event id; a key handler reads KEY_DOWN or KEY_UP |
 | `EVENT_PLAYER_END_CINEMATIC` | yes | Raised by the Escape key |
-| `EVENT_PLAYER_LEAVE` | partial | Raised only by `RemovePlayer` on a player other than the local one |
+| `EVENT_PLAYER_LEAVE` | never | Gap: neither `RemovePlayer` (not measured in Warcraft III) nor a network disconnect raises it |
 | `EVENT_PLAYER_DEFEAT`, `EVENT_PLAYER_VICTORY` | never | |
 | `EVENT_PLAYER_ARROW_LEFT_DOWN`, `EVENT_PLAYER_ARROW_LEFT_UP`, `EVENT_PLAYER_ARROW_RIGHT_DOWN`, `EVENT_PLAYER_ARROW_RIGHT_UP` | never | Use `BlzTriggerRegisterPlayerKeyEvent` |
 | `EVENT_PLAYER_ARROW_DOWN_DOWN`, `EVENT_PLAYER_ARROW_DOWN_UP`, `EVENT_PLAYER_ARROW_UP_DOWN`, `EVENT_PLAYER_ARROW_UP_UP` | never | Use `BlzTriggerRegisterPlayerKeyEvent` |
@@ -54,7 +54,7 @@ Details:
 
 ## Widget and dialog events
 
-`GetTriggerUnit` and `GetTriggerPlayer` are nil.
+`GetTriggerUnit` is nil. `GetTriggerPlayer` is the clicking player in dialog events and nil for widget death.
 
 | Event | Fires | Event getters with a value |
 |---|---|---|
@@ -64,7 +64,9 @@ Details:
 
 ## Frame events
 
-Register with `BlzTriggerRegisterFrameEvent`. A firing event sets `BlzGetTriggerFrame`, `BlzGetTriggerFrameEvent`, `BlzGetTriggerFrameValue`, `BlzGetTriggerFrameText` and `GetTriggerPlayer` (local player); `GetTriggerEventId` is nil.
+Register with `BlzTriggerRegisterFrameEvent`. A firing event sets `BlzGetTriggerFrame`, `BlzGetTriggerFrameEvent`, `BlzGetTriggerFrameValue`, `BlzGetTriggerFrameText` and `GetTriggerPlayer` (the acting player); `GetTriggerEventId` is nil.
+
+In network games, user actions fire on every machine after a few ticks. Events caused by script inside a `GetLocalPlayer()` block fire on that machine only.
 
 | Event | Fires | Frames |
 |---|---|---|
@@ -87,7 +89,7 @@ All 26 register natives, plus the `TimerStart` callback.
 |---|---|---|
 | `TriggerRegisterUnitEvent` | partial | Per event: [unit table](event-table-units.html) |
 | `TriggerRegisterPlayerUnitEvent` | partial | Per event: [unit table](event-table-units.html); the filter reads `GetFilterUnit` |
-| `TriggerRegisterPlayerEvent` | partial | Only mouse, end cinematic and leave events can fire |
+| `TriggerRegisterPlayerEvent` | partial | Only mouse and end cinematic events can fire |
 | `TriggerRegisterPlayerChatEvent` | yes | Chat |
 | `BlzTriggerRegisterPlayerKeyEvent` | yes | Key down and up |
 | `TriggerRegisterPlayerStateEvent` | yes | Player state limit |
