@@ -89,6 +89,7 @@ Most launch arguments below need `-qalog` and `-loadfile` (or `-loadpacklist`). 
 | `assetLoadFailures` | Distinct missing asset paths, each counted once (not every load attempt). |
 | `state.mapTextures`, `groundTextures`, `exit.textureFailures` | Textures served from the map, ground tiles, failed paths. |
 | `state.wmpack` | Effect pack counters: packs opened, refused or missing; entries missing or unusable; bare paths; reads. |
+| `state.unitLights`, `state.sceneMdxLights`, `state.scriptLighting` | Unit light rows (day/night row included), model lights in the world, and the script light tint. |
 | `state.distortion` | Screen distortion: enabled or off, depth rejection, frames copied, surfaces drawn, copy errors. |
 | `iconPreload` | Icon loading progress and frame cost. |
 
@@ -162,6 +163,7 @@ Runs with `-qamem`, `-qadsverify` or `-qablpverify` are slow: never use them for
 | `WarMashQaProject(x, y, z)` | Screen position of a world point, in `WarMashQaReadPixels` pixels (JSON). |
 | `WarMashQaRenderEffects()` | Counts of live and stuck entries in the effect list (JSON). |
 | `WarMashQaDnc()` | State of the day and night light models (JSON). |
+| `WarMashQaLightingInfo()` | Light counts and script light tint now (JSON). |
 | `WarMashQaModelInfo(path)`, `WarMashQaEffectCandidates()` | Model contents and preload candidates (JSON). |
 | `WarMashQaWmfxInfo(pathSuffix)` | Load counts of a `.wmfx.json` sidecar (JSON); `{}` if none was read. |
 | `WarMashQaScreenColorSet(on)` | Turns grey or negative sphere drawing on or off for this map. |

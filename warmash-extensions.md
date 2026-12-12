@@ -194,6 +194,9 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsFrameGetTextHeight` | `(framehandle frame) -> real` | Height of the whole wrapped text, cut-off lines included. | 2026-12-08 | experimental |
 | `WmsFrameHasTexture` | `(framehandle frame) -> boolean` | True when a texture is set on a TEXTURE, BACKDROP or status bar frame. | 2026-12-08 | experimental |
 | `WmsFrameSetFontHeight` | `(framehandle frame, real fontHeightInFrameUnits)` | Changes the font height of a text frame and keeps the typeface. | 2026-12-08 | experimental |
+| `WmsSetSunLightTint` | `(real redMultiplier, real greenMultiplier, real blueMultiplier, real fadeSeconds)` | Multiplies the day/night model's sun colour ([details](#lighting)). | 2026-12-12 | experimental |
+| `WmsSetAmbientLightTint` | `(real redMultiplier, real greenMultiplier, real blueMultiplier, real fadeSeconds)` | Multiplies the day/night model's ambient colour. | 2026-12-12 | experimental |
+| `WmsResetGlobalLight` | `(real fadeSeconds)` | Fades both tints back to 1. | 2026-12-12 | experimental |
 
 Details for stat bonuses:
 
@@ -722,6 +725,24 @@ WmsShowTextAtUnit(hero, "+50", 0xFFFFD700, 10, 64, 2, nil)
 ```lua
 if WmsCanUnitStandAt(hero, x, y) then SetUnitPosition(hero, x, y) end
 ```
+
+## Lighting
+
+The global light tint colours units, doodads and terrain while time of day keeps working. It changes drawing only.
+
+- Multipliers run from 0 to 4; NaN or a negative value counts as 1. Nothing gets brighter than full light.
+- `fadeSeconds` is in real seconds, at most 3600; NaN or a negative value counts as 0.
+- Safe inside `GetLocalPlayer()` blocks.
+- No effect on a map without a day/night model. The portrait is not tinted.
+
+```lua
+WmsSetSunLightTint(0.4, 0.4, 0.8, 3.0)     -- blue, dim sun over 3 seconds
+WmsSetAmbientLightTint(0.6, 0.6, 1.0, 3.0)
+-- later
+WmsResetGlobalLight(3.0)
+```
+
+Local light zones (areas with their own light) are planned and not built yet.
 
 ## Sprite frame models
 
@@ -1324,7 +1345,7 @@ Watch out:
 
 ## Planned
 
-No further native is designed yet.
+Local light zones (circle or rectangle areas with their own light) are planned; see [Lighting](#lighting).
 
 Direction only, no design yet: a Lua-facing custom UI API (beyond the Frame API that follows WC3) and WarMash's own extended native API on top of `common.j` and the `Blz*` natives.
 
