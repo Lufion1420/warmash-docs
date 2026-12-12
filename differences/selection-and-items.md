@@ -94,7 +94,9 @@ Field values belong to one item, not its type. Model, scale and tint writes chan
 | `GetItemLevel`, `IsItemPawnable`, `IsItemPowerup` | bugfix | Read the individual item; `IsItemPawnable` ignored `SetItemPawnable` before. |
 | `BlzItemAddAbility` | works | True on a ground item, as measured; false for duplicates and for unknown or uncreatable abilities. |
 | `BlzItemAddAbility` on a ground item: next holder | unverified | The item keeps the ability; the next holder gets it, with written level field values. |
-| `BlzGetItemAbility`, `BlzGetItemAbilityByIndex` on a ground item | deliberate | Return an ability added there, else nil; Reforged returned nil, as measured. |
+| `BlzItemAddAbility` on a held item | bugfix | Written field values now survive drop and re-pickup; `BlzGetItemAbility` returns it on the ground. |
+| Field writes on a held item's built-in (not script-added) ability | unverified | Reset when the item is dropped. |
+| `BlzGetItemAbility`, `BlzGetItemAbilityByIndex` on a ground item | deliberate | Return a script-added ability, else nil; Reforged returned nil, as measured. |
 | `BlzGetItemAbility`, `BlzGetItemAbilityByIndex` | unverified | Nil for a removed holder; abilities created at pickup get a new handle each time. |
 | Level field writes on item abilities | deliberate | Act at once on carried items; life and mana bonus writes change the carrier. |
 | `BlzItemRemoveAbility` | works | Removes the ability from the item. |

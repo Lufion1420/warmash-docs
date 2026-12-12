@@ -22,6 +22,7 @@ BlzSetAbilityRealLevelField(abil, ABILITY_RLF_COOLDOWN, 0, 5.0) -- 0 is level 1
 | `BlzGetAbility*Field`, `BlzSetAbility*Field` (Boolean, Integer, Real, String) | partial | Per ability instance; getters return your value first, then object data. Some setters are stubs. |
 | `BlzGetAbilityBooleanLevelField`, `BlzSetAbilityBooleanLevelField` | unverified | Per instance, 0-based level; safe to call, while Reforged crashed on a built Spell Book, as measured. |
 | `BlzSetAbilityStringLevelField` | partial | Per instance, 0-based level; tooltip and art fields are stubs. |
+| `BlzSetAbilityStringLevelField` on list fields (targets, buffs, effects) | unverified | Replaces that level's whole list; commas separate entries and are not trimmed; `""` empties it. |
 | `BlzGet`, `BlzSet`, `BlzAdd`, `BlzRemoveAbility*LevelArrayField` | unverified | 0-based index; Add appends duplicates, Remove takes the first match, Set cannot grow the list. |
 | Field writes (non-level, level, array) | deliberate | Act at once, without a level refresh; a running cooldown keeps its time. |
 | Writes with item life or mana bonus | deliberate | Change the carrier at once; adding `BlzSetUnitMaxHP` or `BlzSetUnitMaxMana` counts the bonus twice. |
@@ -42,6 +43,8 @@ BlzSetAbilityRealLevelField(abil, ABILITY_RLF_COOLDOWN, 0, 5.0) -- 0 is level 1
 Details:
 - "New field natives" are all ability field natives except the five older ones in the last table.
 - Array index out of range: getters return 0, false or "", Set returns false.
+- List fields: `"ground, enemy"` silently ignores `" enemy"`, as in object data; unknown entries are kept but ignored.
+- List fields: the string getter returns the first entry, the array natives return all entries.
 - Limited counts: water elemental, phoenix, grizzly, hawk, quilbeast, feral spirit, force of nature and figurine summons; item levels gained.
 - Also limited: Blizzard shards and waves, cluster rocket missiles, chain lightning targets, mass teleport units, resurrected corpses.
 

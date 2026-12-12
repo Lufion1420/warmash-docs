@@ -265,6 +265,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- `BlzSetAbilityStringLevelField` on per-level list fields (targets allowed, buffs, effects and others) now replaces the level's whole list instead of only its… (2026-12-12)
+- An ability added with `BlzItemAddAbility` to a held item now keeps written field values through drop and re-pickup (2026-12-12)
 - Network games: chat events, dialog clicks and frame events now fire on every machine with the acting player, and every player sees every chat line, a few ticks… (2026-12-12)
 - `DialogAddButton` returns the button, and `GetTriggerPlayer` in dialog and dialog-button events is the clicking player (2026-12-12)
 - Lua maps: `pairs()`, `next()` and `table.sort` ties now give the same order on every computer, whenever the garbage collector runs (2026-12-12)
