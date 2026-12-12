@@ -65,7 +65,7 @@ Effects attached to a unit ignore position, orientation and alpha. Images are no
 | `AddSpecialEffect`, `AddSpecialEffectLoc` with an empty model path | bugfix | Returns an invisible handle instead of nil, placed on ground or walkable surface. |
 | `CreateImage` family | stored-only | State is kept; nothing is drawn. |
 | `TerrainDeformCrater`, `TerrainDeformRipple`, `TerrainDeformWave`, `TerrainDeformRandom` | works | Deform the visible ground; bad input or too many active deformations return a null handle. |
-| `TerrainDeformStop`, `TerrainDeformStopAll` | unverified | Remove active deformations only; finished permanent ones stay. A shape still growing keeps growing while fading. |
+| `TerrainDeformStop`, `TerrainDeformStopAll` | unverified | Finished permanent shapes stay; a growing shape keeps growing while fading. |
 | `TerrainDeform*` shapes and overlaps | unverified | Ripple, Wave and Random shapes are WarMash's own; overlapping deformations add; `count` is ignored. |
 | `TerrainDeform*` scope | unverified | Pathing, fog, camera, doodads, `GetUnitFlyHeight` and water ignore deformations; `SetWaterDeforms` is not implemented. |
 

@@ -203,6 +203,8 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsMoveLightZone` | `(integer zoneId, real centerXWorldUnits, real centerYWorldUnits) -> boolean` | Moves a zone's centre at once; a rectangle keeps its size. | 2026-12-12 | experimental |
 | `WmsDestroyLightZone` | `(integer zoneId, real fadeOutSeconds) -> boolean` | Fades a zone out and removes it; false for an unusable id. | 2026-12-12 | experimental |
 | `WmsDestroyAllLightZones` | `(real fadeOutSeconds)` | Fades out and removes every zone. | 2026-12-12 | experimental |
+| `WmsRaiseTerrain` | `(real x, real y, real radius, real edgeWidth, real height, real durationSeconds) -> terraindeformation` | Raises a flat plateau (negative height lowers) that stays until stopped. | 2026-12-12 | experimental |
+| `WmsShakeTerrain` | `(real x, real y, real radius, real amplitude, real durationSeconds) -> terraindeformation` | Shakes the ground up and down for a time, then leaves it unchanged. | 2026-12-12 | experimental |
 
 Details for stat bonuses:
 
@@ -771,6 +773,30 @@ A zone multiplies the light inside its shape and adds a colour, so it can light 
 local torch = WmsCreateLightZoneCircle(0.0, 0.0, 256.0, 256.0, 1.0, 1.0, 1.0, 0.6, 0.4, 0.2, 0.5)
 -- later
 WmsDestroyLightZone(torch, 1.0)
+```
+
+## Terrain raise and shake
+
+Both move the ground you see and `GetLocationZ`; pathing, fog and water do not change. Ground points are 128 units apart.
+
+- Raise: full height out to `radius - edgeWidth`, then a smooth slope down to 0 at the radius.
+- Edge width 0 or less gives a hard rim; at least the radius gives a hill.
+- A raise eases in over `durationSeconds`; 0 or less raises at once.
+- `TerrainDeformStop(handle, durationMs)` eases a raise back and removes it.
+- `TerrainDeformStopAll` keeps finished raises; raises still easing in or out are removed at once.
+- Shake: 5 times a second, weaker toward the radius, fading out over the second half. A negative amplitude counts as positive.
+- Height and amplitude are capped at 4096, duration at 3600 seconds.
+- Nil is returned for NaN or infinite position, size or height, a radius of 0 or less, or a full limit.
+- A shake duration of 0 or less also returns nil.
+- At most 1024 raises, covering 1,000,000 ground points in total.
+- Shakes and easing raises count toward the 256 active deformations and their area limit, shared with `TerrainDeform*`.
+- Stopping very many finished raises with a fade can fill that active limit until the fades end.
+
+```lua
+local hill = WmsRaiseTerrain(0.0, 0.0, 512.0, 256.0, 200.0, 1.0)
+WmsShakeTerrain(0.0, 0.0, 768.0, 24.0, 2.0)
+-- later
+TerrainDeformStop(hill, 1000)
 ```
 
 ## Sprite frame models

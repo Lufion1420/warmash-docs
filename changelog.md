@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): `WmsRaiseTerrain` raises or lowers a plateau that `TerrainDeformStop` eases back, and `WmsShakeTerrain` shakes the… (2026-12-12)
 - `TerrainDeformCrater`, `TerrainDeformRipple`, `TerrainDeformWave`, `TerrainDeformRandom`, `TerrainDeformStop` and `TerrainDeformStopAll` now deform the visible… (2026-12-12)
 - Script API (WarMash-only, experimental): light zones… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsSetSunLightTint`, `WmsSetAmbientLightTint` and `WmsResetGlobalLight` tint the day/night light on units, doodads… (2026-12-12)
