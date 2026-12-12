@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- `TerrainDeformCrater`, `TerrainDeformRipple`, `TerrainDeformWave`, `TerrainDeformRandom`, `TerrainDeformStop` and `TerrainDeformStopAll` now deform the visible… (2026-12-12)
 - Script API (WarMash-only, experimental): light zones… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsSetSunLightTint`, `WmsSetAmbientLightTint` and `WmsResetGlobalLight` tint the day/night light on units, doodads… (2026-12-12)
 - Script hot reload for map development (Lua, VS Code extension **Run Map** or `warmash run --hotreload`): files whose first line is `--@hotreload` are reloaded… (2026-12-12)
@@ -89,7 +90,6 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 - Model effect sidecar: `vertexColor` is now drawn, multiplying colour and alpha per vertex (alpha also counts in the alpha test) (2026-11-25)
 - Model effect sidecar: a second texture (`color1`) is now drawn in the same pass, with four `combine` modes, `weight0`/`weight1` and its own UV offset/scale (2026-11-25)
 - Model effect sidecar: `ribbons` entries now work, with `uvScroll` (texture scrolling) and `ageColor` (colour and alpha over segment age) (2026-11-25)
-- `TerrainDeformCrater`, `TerrainDeformRipple`, `TerrainDeformWave`, `TerrainDeformRandom`, `TerrainDeformStop` and `TerrainDeformStopAll` are registered as… (2026-11-24)
 - `SetCameraOrientController` is registered as a no-op stub (2026-11-24)
 - Quest log suppression (WarMash-only): `WmsSetQuestLogHidden(player, hidden)` and `WmsIsQuestLogHidden(player)` (2026-11-24)
 - Sound natives: `SetSoundDistances` (min used as reference distance at the next start, max stored only), `SetSoundDistanceCutoff`… (2026-11-24)

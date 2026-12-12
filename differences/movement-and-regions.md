@@ -65,7 +65,7 @@ Walkable destructables and opted-in doodads raise units and `GetLocationZ`; some
 
 | Native | Status | What differs |
 |---|---|---|
-| `GetLocationZ` | bugfix | Returns ground or walkable surface height, whichever is higher; a nil location returns 0. |
+| `GetLocationZ` | bugfix | Returns ground (with terrain deformations) or walkable surface height, whichever is higher; nil location returns 0. |
 | `GetLocationZ` over water | unverified | Water height is not counted; documented Warcraft III includes it. |
 | `CreateDestructable` without a height | bugfix | Takes the walkable surface height, even if the bridge was never drawn. |
 | `GetTerrainCliffLevel` | gap | Terrain level only; documented Warcraft III adds a walkable destructable's cliff height. |
