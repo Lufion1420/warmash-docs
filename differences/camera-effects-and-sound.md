@@ -130,18 +130,19 @@ Details:
 
 | Native | Status | What differs |
 |---|---|---|
-| `StopSound` | gap | Stops at once; `fadeOut` is ignored. |
-| `KillSoundWhenDone`, `SetSoundVolume`, `ClearMapMusic` | partial | Work on `CreateSound` handles only, not label or MIDI sounds. |
+| `StopSound` | gap | Stops at once, ignoring `fadeOut`; on stacked one-shots only the newest stops. |
+| `KillSoundWhenDone`, `SetSoundVolume`, `ClearMapMusic` | partial | Ignore label and MIDI sounds; `SetSoundVolume` reaches only the newest of stacked one-shots. |
 | `StartSound` on a playing looping sound | unverified | Does nothing; a refused start is retried by the next call. |
 | Decoded sound data | deliberate | Shared per file; only memory and start time differ. |
 | `CreateSound` decoding | deliberate | The handle is valid at once and the file decodes in the background; a `StartSound` before that finishes plays a frame or so late. |
 | `TriggerWaitForSound`, `GetSoundDuration` on a decoding sound | deliberate | The wait still counts from `StartSound`; the duration call decodes the sound right away. |
 | `CreateSoundFromLabel` | deliberate | The file loads at the sound's first play. |
 | `CreateSoundFromLabel("AmbientSoundTestWind", ...)` | bugfix | The 1.29 wind sound row is now found; this call was not run. |
-| `SetSoundPosition` | partial | Used at the next start, not applied to a sound already playing. |
-| `SetSoundDistances` | partial | The minimum is the reference distance at the next start; the maximum is stored but not applied; 2D sounds ignore it. |
-| `SetSoundDistanceCutoff` | works | Applied at the next start; with stop-when-out-of-range on, a sound beyond the cutoff is not started. |
-| `AttachSoundToUnit` | partial | Uses the unit's position at attach and at each start, but does not follow it while playing; 2D sounds ignore it. |
+| `SetSoundPosition` | partial | Moves a playing 3D sound at once and detaches it; label and MIDI sounds ignore it. |
+| `SetSoundDistances` | partial | The minimum applies to playing 3D sounds; the maximum is unused; label and MIDI sounds ignore it. |
+| `SetSoundDistanceCutoff` | partial | Applies to playing 3D sounds; label and MIDI sounds ignore it. |
+| Stop-when-out-of-range sound beyond its cutoff | unverified | A playing one is silenced, not stopped; one started out of range is not played. |
+| `AttachSoundToUnit` | unverified | A playing 3D sound follows the unit; 2D, label and MIDI sounds ignore the call. |
 | `StartSoundEx` | deliberate | Same as `StartSound`; the fade-in is ignored. |
 | `SetSoundChannel`, `SetSoundConeAngles`, `SetSoundConeOrientation`, `SetSoundVelocity`, `SetSoundParamsFromLabel`, `SetSoundDuration`, `SetSoundPitch` | stub | Do nothing. |
 | `NewSoundEnvironment` | stub | Only writes a log message; the sound environment does not change. |
@@ -149,3 +150,8 @@ Details:
 | 3D script sounds with a reference distance | deliberate | They now fade with distance, like unit sounds. |
 | Sounds never killed | bugfix | Released when the map closes. |
 | 3D sound distance | unverified | Measured from the camera target. |
+
+Details:
+
+- `AttachSoundToUnit`: follows corpses, and hidden or loaded units; a removed unit, or a corpse that has decayed away, leaves the sound at its last position.
+- `AttachSoundToUnit`: a null unit detaches, and so does a later `SetSoundPosition`.

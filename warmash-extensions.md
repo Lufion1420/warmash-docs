@@ -205,6 +205,8 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsDestroyAllLightZones` | `(real fadeOutSeconds)` | Fades out and removes every zone. | 2026-12-12 | experimental |
 | `WmsRaiseTerrain` | `(real x, real y, real radius, real edgeWidth, real height, real durationSeconds) -> terraindeformation` | Raises a flat plateau (negative height lowers) that stays until stopped. | 2026-12-12 | experimental |
 | `WmsShakeTerrain` | `(real x, real y, real radius, real amplitude, real durationSeconds) -> terraindeformation` | Shakes the ground up and down for a time, then leaves it unchanged. | 2026-12-12 | experimental |
+| `WmsCreateMultiboard` | `(table def) -> multiboard` (Lua only) | Builds a multiboard from one table and returns it; see [Multiboards](#multiboards). | 2026-12-12 | experimental |
+| `WmsMultiboardSetCell` | `(multiboard board, integer row, integer column, string text, string icon, real widthFrameUnits) -> boolean` | Changes one cell without an item handle; row and column count from 1. | 2026-12-12 | experimental |
 
 Details for stat bonuses:
 
@@ -798,6 +800,40 @@ WmsShakeTerrain(0.0, 0.0, 768.0, 24.0, 2.0)
 -- later
 TerrainDeformStop(hill, 1000)
 ```
+
+## Multiboards
+
+`WmsCreateMultiboard` (Lua only) returns a normal multiboard, so the `Multiboard*` natives work on it. `WmsMultiboardSetCell` works in Lua and JASS.
+
+```lua
+local board = WmsCreateMultiboard({
+    title = "Score",
+    widthsFrameUnits = { 0.1, 0.05 },
+    rows = {
+        { "Player", "Kills" },
+        { { text = "Red", icon = "ReplaceableTextures\\CommandButtons\\BTNFootman.blp" }, 0 },
+    },
+})
+WmsMultiboardSetCell(board, 2, 2, "5")
+```
+
+| Key of `def` | Value |
+|---|---|
+| `title` | String. |
+| `rows` | List of rows, each a list of cells; the longest row sets the column count. |
+| `widthsFrameUnits` | One width per column. |
+| `display` | Boolean, `true` by default. |
+
+- A cell is a string, a number or `{ text =, icon =, widthFrameUnits = }`.
+- Widths run from 0 to 1 frame units, as in `MultiboardSetItemWidth` (0.8 is a 4:3 screen width).
+- A width belongs to the whole column: `widthsFrameUnits`, else the first cell width there, else 0.05.
+- Cells without an icon have the icon style off; `MultiboardSetItemIcon` alone draws nothing there.
+- Turn an icon on with `WmsMultiboardSetCell` or `MultiboardSetItemsStyle`.
+- At most 100 rows and 20 columns; texts and icon paths are cut at 1024 characters.
+- `WmsMultiboardSetCell`: `nil` leaves a property unchanged (JASS: `null`, or a negative width).
+- An empty `icon` removes the icon; a new column width shows at once.
+- It returns `false` for a missing or destroyed board, or a cell outside it.
+- Bad input is logged and ignored.
 
 ## Sprite frame models
 

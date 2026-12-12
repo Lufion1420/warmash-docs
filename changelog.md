@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): `WmsCreateMultiboard` (Lua) builds a multiboard from one table, and `WmsMultiboardSetCell` (Lua and JASS) changes one… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsRaiseTerrain` raises or lowers a plateau that `TerrainDeformStop` eases back, and `WmsShakeTerrain` shakes the… (2026-12-12)
 - `TerrainDeformCrater`, `TerrainDeformRipple`, `TerrainDeformWave`, `TerrainDeformRandom`, `TerrainDeformStop` and `TerrainDeformStopAll` now deform the visible… (2026-12-12)
 - Script API (WarMash-only, experimental): light zones… (2026-12-12)
@@ -191,6 +192,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Changed
 
+- `AttachSoundToUnit` sounds now follow their unit while playing, and `SetSoundPosition`, `SetSoundDistances` and `SetSoundDistanceCutoff` change a playing 3D…
 - Lua maps: handles in weak tables are now kept until the script removes them, so delete entries for removed units yourself (Warcraft III behaviour unverified) (2026-12-12)
 - Lua maps need 64-bit Windows for now (Linux and macOS planned) (2026-12-12)
 - Ability field writes now act at once on running Slow, Bloodlust, Unholy Frenzy, Ensnare and Avatar buffs (durations stay) and on ability-builder abilities (2026-12-11)
