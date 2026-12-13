@@ -1341,6 +1341,29 @@ A is the `color0` (or MDX) sample, B the `color1` sample, r1 is `weight0`, r2 is
 - On additive layers using `combine` or `alphaRef`, also override `color0` with a straight-alpha texture.
 - Without OpenGL 3 sampler objects, or if the shaders fail to compile: one log line, no `color1`.
 
+### Screen-fixed layers (`screenLayers`)
+
+A surface can blend up to 2 textures that stay fixed to the screen while its mesh moves. Since 2026-12-13.
+
+| Key, per entry in `screenLayers` | Accepted values |
+|---|---|
+| `path` | Required: a `.blp`, `.tga` or `.dds` texture, resolved like other sidecar textures. |
+| `wrapU`, `wrapV` | Booleans, default true; keep `wrapV` true, because `v` goes past 1. |
+| `scale` | `[x, y]`, default `[1, 1]`. |
+| `offset` | `[x, y]`, default `[0, 0]`. |
+| `weight` | 0 to 1, default 1. |
+| `tracks` | `scale`, `offset` and `weight`, in the same form as other tracks. |
+
+- `u = scale.x * (px / W + offset.x)`, `v = 1 + scale.y * (py / H - offset.y)`.
+- `px`, `py` are the pixel position from the drawing view's left and top; `W`, `H` are its size.
+- Colour moves toward the layer's colour by layer alpha x `weight`; surface alpha is unchanged.
+- Applies to the lit colour, after `combine`, the view-angle ramp and tints, and before fog.
+- More than 2 entries: the first 2 are used, with one log line.
+- A bad or missing `path` drops only that layer.
+- Ignored with a log line on `distortion` and `screenColor` surfaces.
+- Without OpenGL 3 sampler objects, or if the shaders fail to compile: one log line, no layers.
+- The vertical direction has not been compared with the game these effects come from.
+
 ### Screen distortion
 
 A surface with `"pass": "distortion"` bends the picture behind its mesh. Since 2026-11-29.

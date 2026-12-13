@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Model effect sidecar (WarMash-only, experimental): a surface can blend up to 2 screen-fixed textures over its colour (`screenLayers`) (2026-12-13)
 - Script API (WarMash-only, experimental): `WmsFrameFit` (with `WMS_FIT_STRETCH`, `WMS_FIT_CONTAIN`, `WMS_FIT_COVER`) and the `WmsUI` method… (2026-12-13)
 - Script API (WarMash-only, experimental): a map declares a WarMash API level with `ApiLevel=1` in `war3mapWarMash.txt` (2026-12-13)
 - Script API (WarMash-only, experimental): `WmsSetUnitMaxMoveSpeed` and `WmsSetUnitMinMoveSpeed` set per-unit move speed limits that also bound bonuses and slows (2026-12-13)
