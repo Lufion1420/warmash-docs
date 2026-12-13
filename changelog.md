@@ -11,6 +11,8 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): `WmsSetUnitMaxMoveSpeed` and `WmsSetUnitMinMoveSpeed` set per-unit move speed limits that also bound bonuses and slows (2026-12-13)
+- Script API (WarMash-only, experimental): `WmsSetUnitInventorySize` gives a unit 0 to 36 inventory slots (2026-12-13)
 - Script API (WarMash-only, experimental): vision blocker zones… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsCreateMultiboard` (Lua) builds a multiboard from one table, and `WmsMultiboardSetCell` (Lua and JASS) changes one… (2026-12-12)
 - Script API (WarMash-only, experimental): `WmsRaiseTerrain` raises or lowers a plateau that `TerrainDeformStop` eases back, and `WmsShakeTerrain` shakes the… (2026-12-12)
@@ -271,6 +273,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- `UnitAddItemToSlotById` with a negative or very large slot no longer raises an error (2026-12-13)
 - `BlzSetAbilityStringLevelField` on per-level list fields (targets allowed, buffs, effects and others) now replaces the level's whole list instead of only its… (2026-12-12)
 - An ability added with `BlzItemAddAbility` to a held item now keeps written field values through drop and re-pickup (2026-12-12)
 - Network games: chat events, dialog clicks and frame events now fire on every machine with the acting player, and every player sees every chat line, a few ticks… (2026-12-12)

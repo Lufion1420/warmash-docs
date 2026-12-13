@@ -214,6 +214,13 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsDestroyVisionBlocker` | `(integer id) -> boolean` | Removes a zone; see [Vision blockers](#vision-blockers). | 2026-12-12 | experimental |
 | `WmsCreateMultiboard` | `(table def) -> multiboard` (Lua only) | Builds a multiboard from one table and returns it; see [Multiboards](#multiboards). | 2026-12-12 | experimental |
 | `WmsMultiboardSetCell` | `(multiboard board, integer row, integer column, string text, string icon, real widthFrameUnits) -> boolean` | Changes one cell without an item handle; row and column count from 1. | 2026-12-12 | experimental |
+| `WmsSetUnitInventorySize` | `(unit whichUnit, integer slots) -> boolean` | Sets the unit's inventory slot count, 0 to 36; see [Inventory slots](#inventory-slots). | 2026-12-13 | experimental |
+| `WmsSetUnitInventoryMoveUp` | `(unit whichUnit, boolean enabled) -> boolean` | Turns move-up of hidden items on or off for one unit; see [Inventory slots](#inventory-slots). | 2026-12-13 | experimental |
+| `WmsIsUnitInventoryMoveUp` | `(unit whichUnit) -> boolean` | True when move-up is on for the unit. | 2026-12-13 | experimental |
+| `WmsSetUnitMaxMoveSpeed` | `(unit whichUnit, real unitsPerSecond)` | Caps the unit's final move speed; see [Move speed limits](#move-speed-limits). | 2026-12-13 | experimental |
+| `WmsSetUnitMinMoveSpeed` | `(unit whichUnit, real unitsPerSecond)` | Floors the unit's final move speed; see [Move speed limits](#move-speed-limits). | 2026-12-13 | experimental |
+| `WmsGetUnitMaxMoveSpeed` | `(unit whichUnit) -> real` | The script maximum; 0 when none. | 2026-12-13 | experimental |
+| `WmsGetUnitMinMoveSpeed` | `(unit whichUnit) -> real` | The script minimum; 0 when none. | 2026-12-13 | experimental |
 
 Details for stat bonuses:
 
@@ -253,7 +260,7 @@ Details for stat bonuses:
 - A duration of 0 or less is permanent. Timed bonuses end at death; permanent ones stay through revive, morph and level-up.
 - The same non-empty tag, stat and form replaces the old bonus (new id). An empty tag never replaces and removes nothing.
 - Id 0: null, removed or illusion unit, timed bonus on a dead unit, unknown stat, hero stat on a non-hero.
-- A max life or max mana bonus keeps the current percentage. Move speed has no upper limit.
+- A max life or max mana bonus keeps the current percentage. Move speed bonuses have no upper limit unless [a script maximum](#move-speed-limits) is set.
 - Resistance reduces spell and magic attack types (simplified damage system: all magic damage), at most 100; a negative total amplifies.
 - Criticals: auto attack hits on enemy non-buildings only (never a miss or `UnitDamageTarget`), applied after shields, reductions and block. Needs chance and damage above 0.
 - Evasion rolls only for the primary target, not splash or cleave; no attack is marked never-miss.
@@ -838,6 +845,36 @@ WmsSetVisionBlockerPlayerExempt(mist, Player(0), true)
 -- later
 WmsDestroyVisionBlocker(mist)
 ```
+
+## Inventory slots
+
+A unit with the Inventory ability can have 0 to 36 slots. Lua and JASS.
+
+- `UnitInventorySize` returns the count you set; items past slot 6 count as carried.
+- The stock HUD shows slots 1 to 6 (1 to 9 with `UseNineItemInventory`).
+- Shrinking moves items into free kept slots; the rest drop at the unit with drop events.
+- A new inventory (ability re-added, morph to another inventory) starts with its object data count.
+- Item-use order for slot 7 and up: `85200800 + slot`, with `slot` counted from 0.
+- Illusions get the source's slot count.
+- Both setters return false for a nil or removed unit, or one without an inventory.
+
+Move-up is off by default:
+
+- An emptied slot among 1 to 6 takes the item from the lowest occupied slot past 6, without events.
+- Switching it on fills the empty slots at once. Swaps do not trigger it.
+- With `UseNineItemInventory` it still fills slots 1 to 6 only.
+
+## Move speed limits
+
+Per-unit limits in world units per second, for JASS and Lua. Warcraft III has no equivalent.
+
+- A maximum limits the final speed, bonuses included; a minimum floors it, also under slows.
+- Each replaces the map or unit type bound on its side for that unit, also for `SetUnitMoveSpeed`.
+- 0 or less removes a limit. Positive values are kept in 1 to 100000. If both conflict, the maximum wins.
+- Limits survive morph, Polymorph and level-up. Unit types with speed 0 stay at 0.
+- `SetUnitMoveSpeed` stores the clamped value: 800 written under a maximum of 800 stays 800 after removal, not the value you asked for.
+- Illusions do not copy the limits.
+- A following unit may still walk slower than its script minimum while pacing its target.
 
 ## Multiboards
 
