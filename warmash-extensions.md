@@ -221,6 +221,8 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsSetUnitMinMoveSpeed` | `(unit whichUnit, real unitsPerSecond)` | Floors the unit's final move speed; see [Move speed limits](#move-speed-limits). | 2026-12-13 | experimental |
 | `WmsGetUnitMaxMoveSpeed` | `(unit whichUnit) -> real` | The script maximum; 0 when none. | 2026-12-13 | experimental |
 | `WmsGetUnitMinMoveSpeed` | `(unit whichUnit) -> real` | The script minimum; 0 when none. | 2026-12-13 | experimental |
+| `WmsGetApiLevel` | `() -> integer` | The API level the map runs with, 0 when none is declared; see [API level](#api-level). | 2026-12-13 | experimental |
+| `WmsGetEngineApiLevel` | `() -> integer` | The newest API level this engine supports; see [API level](#api-level). | 2026-12-13 | experimental |
 
 Details for stat bonuses:
 
@@ -1163,6 +1165,34 @@ Not reachable by name: multi-select and cargo icons, build queue icons, the inve
 
 - It shows the script frame or the HUD part, whichever is drawn on top; the smallest of that kind wins.
 - It takes no mouse input and affects only your own screen, so it may be called for one player.
+
+## API level
+
+A map can state which WarMash API level it targets, in the file `war3mapWarMash.txt` in its root.
+
+```ini
+[WarMash]
+Version=1
+ApiLevel=1
+```
+
+The key is independent of `SimpleDamageSystem`. A settings window for it in HiveWE is planned, not yet available.
+
+The newest level is 1. No behaviour depends on the level yet: level 1 behaves like a map without a declaration.
+
+| Native | Signature | Returns | Since | Stability |
+|---|---|---|---|---|
+| `WmsGetApiLevel` | `() -> integer` | The level the map runs with; 0 when none is declared. | 2026-12-13 | experimental |
+| `WmsGetEngineApiLevel` | `() -> integer` | The newest level this engine supports (1). | 2026-12-13 | experimental |
+
+| Declared value | Result |
+|---|---|
+| No file or no `ApiLevel` key | No declaration, level 0. |
+| `1` | Level 1. |
+| Above the newest level | One warning in the log; the map runs with the newest level. |
+| Not a whole number, or below 1 | One warning in the log; treated as no declaration. |
+
+Only the map's own files count: game data and mods cannot set it.
 
 ## Simplified damage system
 

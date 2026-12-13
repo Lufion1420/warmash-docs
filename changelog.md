@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): a map declares a WarMash API level with `ApiLevel=1` in `war3mapWarMash.txt` (2026-12-13)
 - Script API (WarMash-only, experimental): `WmsSetUnitMaxMoveSpeed` and `WmsSetUnitMinMoveSpeed` set per-unit move speed limits that also bound bonuses and slows (2026-12-13)
 - Script API (WarMash-only, experimental): `WmsSetUnitInventorySize` gives a unit 0 to 36 inventory slots (2026-12-13)
 - Script API (WarMash-only, experimental): vision blocker zones… (2026-12-12)
@@ -273,6 +274,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- `war3mapWarMash.txt` keys may have spaces around them (`SimpleDamageSystem = 1` or an indented line was ignored before) (2026-12-13)
 - `UnitAddItemToSlotById` with a negative or very large slot no longer raises an error (2026-12-13)
 - `BlzSetAbilityStringLevelField` on per-level list fields (targets allowed, buffs, effects and others) now replaces the level's whole list instead of only its… (2026-12-12)
 - An ability added with `BlzItemAddAbility` to a held item now keeps written field values through drop and re-pickup (2026-12-12)
