@@ -11,6 +11,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): `WmsFrameFit` (with `WMS_FIT_STRETCH`, `WMS_FIT_CONTAIN`, `WMS_FIT_COVER`) and the `WmsUI` method… (2026-12-13)
 - Script API (WarMash-only, experimental): a map declares a WarMash API level with `ApiLevel=1` in `war3mapWarMash.txt` (2026-12-13)
 - Script API (WarMash-only, experimental): `WmsSetUnitMaxMoveSpeed` and `WmsSetUnitMinMoveSpeed` set per-unit move speed limits that also bound bonuses and slows (2026-12-13)
 - Script API (WarMash-only, experimental): `WmsSetUnitInventorySize` gives a unit 0 to 36 inventory slots (2026-12-13)
@@ -196,6 +197,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Changed
 
+- Frames placed by `WmsUI` (`place`, `anchor`, `fill`, `fit`) or `WmsFrameFit` are no longer moved or resized by the engine… (2026-12-13)
 - `AttachSoundToUnit` sounds now follow their unit while playing, and `SetSoundPosition`, `SetSoundDistances` and `SetSoundDistanceCutoff` change a playing 3D…
 - Lua maps: handles in weak tables are now kept until the script removes them, so delete entries for removed units yourself (Warcraft III behaviour unverified) (2026-12-12)
 - Lua maps need 64-bit Windows for now (Linux and macOS planned) (2026-12-12)

@@ -184,6 +184,12 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsFrameIsShown` | `(framehandle frame) -> boolean` | True when the frame and all its parents are visible. | 2026-12-08 | experimental |
 | `WmsFrameGetHiddenAncestor` | `(framehandle frame) -> framehandle` | The nearest hidden frame, from the frame itself upwards; nil if none. | 2026-12-08 | experimental |
 | `WmsFrameGetUnplacedAncestor` | `(framehandle frame) -> framehandle` | The nearest frame, itself upwards, left without points by a script; nil if none. | 2026-12-08 | experimental |
+| `WmsFrameFit` | `(framehandle frame, framehandle target, integer fitMode) -> boolean` | Places a frame into the visible rect of another and keeps it there ([details](#frame-fit)). | 2026-12-13 | experimental |
+| `WmsFrameGetVisibleLeftFrameX` | `(framehandle frame) -> real` | Left edge of the visible rect, in frame units. | 2026-12-13 | experimental |
+| `WmsFrameGetVisibleRightFrameX` | `(framehandle frame) -> real` | Right edge of the visible rect. | 2026-12-13 | experimental |
+| `WmsFrameGetVisibleBottomFrameY` | `(framehandle frame) -> real` | Bottom edge of the visible rect. | 2026-12-13 | experimental |
+| `WmsFrameGetVisibleTopFrameY` | `(framehandle frame) -> real` | Top edge of the visible rect. | 2026-12-13 | experimental |
+| `WmsFrameSetScriptPlaced` | `(framehandle frame, boolean placed) -> boolean` | Stops the engine from moving or resizing the frame on its own ([details](#frame-fit)). | 2026-12-13 | experimental |
 | `WmsAddTether` | `(unit source, string sourceAttach, unit target, string targetAttach, string texturePath, real width) -> lightning` | Draws a swaying string between attachment points of two units; drawing only. | 2026-12-10 | experimental |
 | `WmsSetTetherCurve` | `(lightning, real bendFraction, real swayDistance) -> nothing` | Sets a tether's bow and wave; 0, 0 is straight. | 2026-12-10 | experimental |
 | `WmsShowTextAtUnit` | `(unit whichUnit, string text, integer colorArgb, real fontSizeGui, real riseSpeedGui, real durationSeconds, player onlyForPlayer) -> texttag` | Shows centred floating text that follows the unit, hidden while the unit is not drawn; drawing only. | 2026-12-11 | experimental |
@@ -944,6 +950,39 @@ These are deliberately WarMash-only. They are local to each player and for UI on
 BlzFrameSetPoint(button, FRAMEPOINT_BOTTOMLEFT, WmsGetWindowFrame(), FRAMEPOINT_LEFT, 0, 0)
 ```
 
+## Frame fit
+
+WarMash-only and for UI only. `WmsFrameFit(frame, target, mode)` places `frame` into the visible rect of `target`.
+
+| Mode | Result |
+|---|---|
+| `WMS_FIT_STRETCH` | Fills the visible rect. |
+| `WMS_FIT_CONTAIN` | Keeps the aspect ratio, fits inside, centred. |
+| `WMS_FIT_COVER` | Keeps the aspect ratio, covers the rect, centred. It does not clip. |
+
+| Target frame | Visible rect |
+|---|---|
+| BACKDROP | Inside its background insets. |
+| Buttons, edit boxes, sliders, menus, scroll bars with a backdrop | Inside that backdrop's insets. |
+| Status bar with a bar inset | Inside the bar inset. |
+| Everything else | The whole frame. |
+
+- Edge and corner sizes and texture transparency are not measured.
+- The fit stays when the target moves, resizes or hides, and when the window is resized.
+- The aspect ratio is the frame's assigned width and height; `BlzFrameSetSize` changes it. Without one, the size on screen when first fitted is used.
+- `BlzFrameSetScale` on the fitted frame does not change the fitted rect.
+- A destroyed target leaves the frame where it was.
+- A later point or parent change that makes the target follow the fitted frame ends the fit; the frame stays where it is.
+- A stock frame the game moves itself (multiboard, tooltips) is followed from the next drawn frame.
+- `BlzFrameSetPoint`, `SetAbsPoint`, `SetAllPoints` and `ClearAllPoints` on the frame end the fit.
+- Refused (false, nothing changes): nil or destroyed frames, the UI root or window frame as the moved frame, an unknown mode, a fit that would loop, and contain or cover on a frame with no aspect ratio.
+
+A fitted frame, and one placed by `WmsUI`, is script-placed: the engine no longer moves it (hero buttons under UI auto position) or resizes it (the multiboard). `WmsFrameSetScriptPlaced(frame, false)` hands it back. `Blz` natives do not set this.
+
+```lua
+WmsFrameFit(icon, button, WMS_FIT_CONTAIN)
+```
+
 ## Scrollable text frames
 
 These are deliberately WarMash-only. The scroll position is display state of each player: never use it in game logic.
@@ -1022,10 +1061,12 @@ Placement methods, since 2026-12-08, also chain:
 | `place(x, y, width, height)` | Position from the parent's top-left corner, plus size. |
 | `anchor(point, other, otherPoint, dx, dy)` | Puts `point` on `otherPoint` of another frame; `dx`, `dy` default to 0. |
 | `fill(other, inset)` | Covers another frame; `inset` defaults to 0. |
+| `fit(other, mode)` | Fits into another frame's visible rect: `"stretch"` (default), `"contain"` or `"cover"` ([details](#frame-fit)). Since 2026-12-13. |
 
 - `x`, `y`, `dx` and `dy` count x right, y down. Raw `Blz` calls keep Warcraft III's y up.
 - A positive `inset` shrinks the frame on all four sides; a negative one reaches past the other frame.
-- Each of the three replaces the whole placement.
+- Each of the four replaces the whole placement.
+- All four keep the engine from moving or resizing the frame ([details](#frame-fit)).
 - `anchor` keeps the last size that was set, not a size that came from `fill`.
 - Points are `"topleft"`, `"top"`, `"topright"`, `"left"`, `"center"`, `"right"`, `"bottomleft"`, `"bottom"`, `"bottomright"` or `FRAMEPOINT_*` values.
 - `other` is a `WmsUI` object or a framehandle. The game UI root and the window frame cannot be moved.
@@ -1113,7 +1154,7 @@ What the game still changes on its own:
 - Command and inventory buttons are shown or hidden again whenever the card or inventory is filled, for example on a selection change.
 - The info panel parts (`infoPanel.*`, `buffBar.label`) are shown, hidden and filled on selection changes. Their texts are rewritten.
 - `infoPanel.armor` sits in an engine wrapper that moves with the number of attacks.
-- Hero buttons snap back to their stock place while `BlzEnableUIAutoPosition` is on (the default).
+- Hero buttons moved with `Blz` natives snap back to their stock place while `BlzEnableUIAutoPosition` is on (the default). `WmsUI` placement and `WmsFrameFit` keep them where put.
 - A moved command button keeps its place across selections. A hidden `resourceBar` or `portrait.hpText` stays hidden.
 - `clock` has no size of its own, so it reads as not visible.
 
