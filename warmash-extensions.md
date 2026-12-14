@@ -83,6 +83,7 @@ native WmsUnitAddBonusFlat takes unit whichUnit, integer stat, real amountInStat
 | `WmsResetCamera` | `(player)` | Restores the map's default camera setup and ends a follow or timed pan; the target does not move. | 2026-11-23 | experimental |
 | `WmsSetQuestLogHidden` | `(player, boolean)` | Hides the Quests button for that player; F9 and clicks open nothing and an open dialog closes. | 2026-11-24 | experimental |
 | `WmsIsQuestLogHidden` | `(player) -> boolean` | The flag kept for that player; false for null or never set. | 2026-11-24 | experimental |
+| `WmsSetMinimapHeroIcons` | `(boolean enabled)` | Shows player heroes on your minimap as small round unit icons; off by default. | 2026-12-14 | experimental |
 | `WmsSetDestructableTypeOpensPathing` | `(integer destructableId, boolean flag)` | Lets a walkable destructable type open blocked terrain under its bridges; per game, default off. | 2026-11-25 | experimental |
 | `WmsIsDestructableTypeOpensPathing` | `(integer destructableId) -> boolean` | The type's opt-in flag; false for unknown or non-walkable types. | 2026-11-25 | experimental |
 | `WmsSetDoodadTypeWalkable` | `(integer doodadId, boolean flag)` | Gives placed doodads of the type a walk surface at model height; per game, default off. | 2026-11-25 | experimental |
@@ -706,6 +707,17 @@ if WmsLog ~= nil then WmsLog("boss phase 2") end
 
 `Stability` is `experimental` (may change without notice) or `stable`.
 
+## Minimap hero icons
+
+```lua
+WmsSetMinimapHeroIcons(true)
+```
+
+- Local display only, so it is safe inside `GetLocalPlayer`. It is off again after each map load.
+- Only heroes of players that you can see get an icon: not hidden, dead or fogged. Neutral players' heroes keep the usual marker.
+- The ring is white for a passive ally and red otherwise. Illusions get the same kind of icon as real heroes.
+- The icon follows the unit type, not a `BlzSetUnitSkin` skin.
+
 ## Tethers
 
 `WmsAddTether` is deliberately WarMash-only. It returns a `lightning` handle and changes drawing only.
@@ -1293,8 +1305,14 @@ Fields that work today, per entry in `surfaces`:
 | `tracks.color` | RGB multiplier, 0 or more; values above 1 brighten. |
 | `tracks.uv0Offset` | Moves the texture: `uv * scale + offset`. |
 | `tracks.uv0Scale` | Scales U and V separately from UV (0, 0); zero and negative values work. |
+| `glare`, `tracks.glare` | [Bloom](#bloom-glare) strength, 0 (default, no glow) or more; the track wins. Since 2026-12-13. |
+| `softDistance` | [Soft edge](#soft-edges-softdistance) distance in world units, 0 (default, off) or more. Since 2026-12-14. |
+| `uv0Rotation`, `uv0RotationSpeed`, `uv1Rotation`, `uv1RotationSpeed` | [UV rotation](#uv-rotation) of `color0` and `color1`, in degrees and degrees per second. Since 2026-12-14. |
+| `cel` | [Cel shading](#cel-shading-cel): the sun light falls in 2 to 4 hard tones. Since 2026-12-14. |
 
-Parsed but ignored for now: `softDistance`, ribbon tracks, and, on colour surfaces, `normal` textures and the `glare` and `distortion` tracks.
+The root also takes [`events`](#screen-flash-and-camera-shake-events): screen flashes and camera shakes. Since 2026-12-14.
+
+Parsed but ignored for now: ribbon tracks, and, on colour surfaces, `normal` textures and the `distortion` track.
 
 Surfaces with `pass` `distortion` are covered under "Screen distortion" below, `pass` `screenColor` under "Screen colour".
 
@@ -1308,7 +1326,7 @@ Details:
 - Falloff applies before `alphaRef` and the fixed cutoffs, not to shadows; the ramp is always clamped (`uvSet`, wrap ignored).
 - A `falloff` field or track without a falloff texture does nothing; a missing or undecodable one is dropped with one log line.
 - Falloff needs real surface normals in the MDX; non-uniform bone scale is handled.
-- While a `uv0Offset` or `uv0Scale` track applies, the layer's MDX texture animation is off.
+- While a `uv0Offset` or `uv0Scale` track or a `color0` [UV rotation](#uv-rotation) applies, the layer's MDX texture animation is off.
 - `vertexColor` holds 4 x `vertexCount` values in final MDX vertex order, per surface (one geoset and layer).
 - `positionCrc32` is the CRC-32 of the MDX vertex positions as stored (x, y, z floats). Without it only `vertexCount` is checked.
 - A wrong length, bad value or CRC mismatch skips `vertexColor` with one log line; the rest of the surface applies.
@@ -1335,11 +1353,82 @@ A is the `color0` (or MDX) sample, B the `color1` sample, r1 is `weight0`, r2 is
 - An invalid `uvSet` on `color1` drops that entry with one log line.
 - A missing or undecodable `color1` draws `color0` alone; a broken `.blp` may draw empty instead.
 - Without a loaded `color1`, `combine` and the weights do nothing.
-- `color1` ignores MDX texture animation; only `uv1Offset` and `uv1Scale` move it.
+- `color1` ignores MDX texture animation; only `uv1Offset`, `uv1Scale` and its [UV rotation](#uv-rotation) move it.
 - Wrap defaults to the layer's MDX texture wrap flags; set `wrapU` and `wrapV` on a scrolling `color1`.
 - Use straight (not premultiplied) alpha, and a unique base name.
 - On additive layers using `combine` or `alphaRef`, also override `color0` with a straight-alpha texture.
 - Without OpenGL 3 sampler objects, or if the shaders fail to compile: one log line, no `color1`.
+
+### UV rotation
+
+A surface can turn its textures at a constant speed. No tracks and no other pivot. Since 2026-12-14.
+
+| Surface field | Meaning (default 0) |
+|---|---|
+| `uv0Rotation` | Start angle of `color0` (or the MDX texture) in degrees. |
+| `uv0RotationSpeed` | Speed of `color0` in degrees per second. |
+| `uv1Rotation`, `uv1RotationSpeed` | The same for `color1`, independent of `color0`; no effect without a drawn `color1`. |
+
+- Positive values turn the picture counter-clockwise (texture upright, unmirrored); negative values turn the other way.
+- The UV turns about (0.5, 0.5) first, then scale and offset apply: `(R(uv - 0.5) + 0.5) * scale + offset`.
+- The angle follows each instance's animation clock: it runs on a held last frame and stops at time scale 0 or without a playing sequence.
+- `BlzSetSpecialEffectTime` does not move the angle.
+- A `color0` rotation turns off the layer's MDX texture animation, with or without a `color0` texture, also outside track key sequences.
+- A `color0` angle of whole turns with speed 0 counts as absent; `uv0` tracks still apply with a rotation.
+- A value that is not a finite number within +-1000000 is ignored with one log line.
+- Ignored with a log line on `distortion` and `screenColor` surfaces; HD materials, particles and ribbons are not rotated.
+
+### Cel shading (`cel`)
+
+A surface can band the sun light into hard steps, per pixel. No tracks and no outline (model the outline into the mesh). Since 2026-12-14.
+
+| Key of `cel` (both required) | Meaning |
+|---|---|
+| `cuts` | 1 to 3 numbers from 0 to 1, strictly ascending: where the next tone starts. |
+| `tones` | One more entry than `cuts`, darkest side first: a number (grey) or `[r,g,b]`, each 0 to 1. |
+
+```json
+"cel": {"cuts": [0.33, 0.67], "tones": [0, 0.5, 1]}
+```
+
+- `cuts` are compared with `0.5 * dot(normal, sun direction) + 0.5`: 0 faces away from the sun, 1 faces it. A value equal to a cut takes the upper tone.
+- Each tone multiplies the sun light only. Ambient and point lights stay smooth and are added on top, so the darkest band keeps the map's ambient light.
+- Without a sun (directional) light there are no bands.
+- Ignored with one log line on unshaded (sidecar or MDX flag), `distortion`, `screenColor` and HD surfaces; ribbons and particles are not affected.
+- An invalid value drops the whole `cel` field with one log line.
+- If the shaders fail to compile: one log line, smooth lighting.
+
+### Screen flash and camera shake (`events`)
+
+A root array `events` lets a model flash the screen or shake the camera at set times of its animation. Since 2026-12-14.
+
+```json
+"events": [
+  {"type": "flash", "ms": 133, "color": [1, 0.9, 0.6], "alpha": 0.6, "hold": 50, "fadeOut": 200, "blend": "add", "radius": 2000},
+  {"type": "shake", "ms": 133, "amplitude": 16, "frequency": 12, "duration": 300}
+]
+```
+
+| Key | Meaning |
+|---|---|
+| `type`, `ms` | Required: `flash` or `shake`, and the MDX animation time (whole number, 0 or more). |
+| `radius` | Fires only this close to the camera target, in world units, up to 16384; default no limit. |
+| `color`, `alpha` (flash) | `[r,g,b]` and strength, each 0 to 1; default white and 1. |
+| `fadeIn`, `hold`, `fadeOut` (flash) | Milliseconds, 0 (default) to 5000 each; `fadeOut` 0 is a hard cut. |
+| `blend` (flash) | `alpha` (default) or `add`. |
+| `amplitude` (shake) | World units, up to 64. |
+| `frequency` (shake) | Hz, 0.5 to 30, default 12. |
+| `duration` (shake) | Milliseconds, up to 3000; the shake fades out linearly (`fade` has no other kind). |
+
+- An event fires once each time playback passes it, on every loop; jumping or playing backwards fires nothing.
+- Nothing fires at effect alpha 0, at a spot you cannot currently see (fog or black mask) or beyond `radius`.
+- A flash covers the game view only; the HUD stays on top. A shake does not move the camera position or target.
+- Each player sees flashes and shakes from their own view; no script event or game state changes.
+- Up to 4 flashes and 4 shakes run at once, with at most 8 new fires per frame.
+- A repeated fire of the same event of a model restarts it without dropping its current strength, also from another copy.
+- Additive flashes add up; of `alpha` flashes and of shakes only the strongest shows.
+- At most 16 events per file. A file may hold only `events`.
+- Out-of-range numbers are clamped. A bad value or an event that would show nothing is dropped with a `[wmfx]` line.
 
 ### Screen-fixed layers (`screenLayers`)
 
@@ -1363,6 +1452,36 @@ A surface can blend up to 2 textures that stay fixed to the screen while its mes
 - Ignored with a log line on `distortion` and `screenColor` surfaces.
 - Without OpenGL 3 sampler objects, or if the shaders fail to compile: one log line, no layers.
 - The vertical direction has not been compared with the game these effects come from.
+
+### Bloom (glare)
+
+A surface with `glare` above 0, or a `tracks.glare` key, glows in the world view. Since 2026-12-13. Warcraft III has no equivalent.
+
+| Topic | Rule |
+|---|---|
+| Values | `glare` is a number, 0 or more, default 0; inside the playing sequence `tracks.glare` overrides it. |
+| Bad values | A bad field is dropped; a bad or negative key drops the whole track. One log line each. |
+| No glow | `Modulate` and `Modulate2x` layers, `distortion` and `screenColor` surfaces, ribbons, particle emitters. |
+| Hidden surfaces | A surface hidden by another surface's `hideOtherLayers` does not glow. |
+| Player option | Options row "Bloom", default On. |
+| Off for one run | Launch argument [`-nobloom`](launch-arguments.html#diagnostic-switches). |
+
+### Soft edges (`softDistance`)
+
+A translucent surface with `softDistance` above 0 fades where it meets the ground, cliffs or opaque models. Since 2026-12-14. Warcraft III has no equivalent.
+
+| Topic | Rule |
+|---|---|
+| Fade | Full from `softDistance` world units in front of what is behind it, measured along the view; gone where they meet. |
+| Water | Not counted: there is no fade at the water surface. |
+| View | World view only; portraits and UI models are not faded. |
+| Blend, Additive, AddAlpha | Alpha fades. |
+| Modulate, Modulate2x | Colour fades toward white (Modulate) or 50% grey (Modulate2x). |
+| Glow | [Bloom](#bloom-glare) fades with the surface. |
+| Ignored, one log line | Opaque layers (filter None or Transparent) and surfaces without a depth test. |
+| Not covered | Particles, ribbons, HD materials, `distortion` and `screenColor` surfaces. |
+| Unavailable | Without OpenGL 3, with a multisampled (MSAA) window, or after a failed shader build or depth copy. |
+| Off for one run | Launch argument [`-nosoft`](launch-arguments.html#diagnostic-switches). |
 
 ### Screen distortion
 

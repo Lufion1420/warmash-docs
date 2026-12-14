@@ -170,12 +170,20 @@ Runs with `-qamem`, `-qadsverify` or `-qablpverify` are slow: never use them for
 | `WarMashQaLightingInfo()` | Light counts, script light tint and light zones now (JSON). |
 | `WarMashQaPixelAt(worldX, worldY)` | Ground brightness 0 to 255 in the last frame; nil on the first call or off screen. |
 | `WarMashQaModelInfo(path)`, `WarMashQaEffectCandidates()` | Model contents and preload candidates (JSON). |
-| `WarMashQaWmfxInfo(pathSuffix)` | Load counts of a `.wmfx.json` sidecar (JSON); `{}` if none was read. |
+| `WarMashQaWmfxInfo(pathSuffix)` | Load counts of a `.wmfx.json` sidecar, including `softSurfaces` (JSON); `{}` if none was read. |
+| `WarMashQaScreenFxInfo()` | Running sidecar flashes and shakes, camera eye positions and fired or refused counters (JSON); `{}` without a map. |
+| `WarMashQaScreenFxReset()` | Zeroes those counters and the shake maximum. |
 | `WarMashQaScreenColorSet(on)` | Turns grey or negative sphere drawing on or off for this map. |
 | `WarMashQaScreenColorInfo()` | Draw counters (JSON), as `state.screenColor` in `-qalog`. |
 | `WarMashQaDistortionCompare(tag[, boxes[, "nodepth"]])` | Draws a frame without and with screen distortion; stores differences and per-box shift as `dc.<tag>.*`. |
 | `WarMashQaDistortionSet(on)` | Switches screen distortion on or off during the run. |
 | `WarMashQaDistortionInfo()` | The `state.distortion` counters now (JSON). |
+| `WarMashQaBloomCompare(tag, boxes)` | Draws a frame without and with bloom; stores per-box differences as `bloom.<tag>.*`. |
+| `WarMashQaBloomSet(on[, "rgba8"])` | Switches bloom on or off for this map; `"rgba8"` forces the fallback format. |
+| `WarMashQaBloomInfo()` | The `state.bloom` counters now (JSON). |
+| `WarMashQaSoftCompare(tag, boxes)` | Draws a frame without and with soft edges; stores per-box differences as `soft.<tag>.*`. |
+| `WarMashQaSoftSet(on)` | Switches soft edges on or off for this map. |
+| `WarMashQaSoftInfo()` | The `state.soft` counters now (JSON). |
 | `WarMashQaResult(key)` | A stored QA result, such as a pixel-read value, as text; nil if not set. |
 | `-qaperf`, `WarMashQaPerfBegin`, `WarMashQaPerfEnd`, `WarMashQaPerfFrames`, `WarMashQaPerfSnapshot` | Frame profiler and measuring windows. |
 | `-qanovsync` | Turns vsync and the 60 fps cap off. |

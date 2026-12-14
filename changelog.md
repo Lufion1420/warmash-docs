@@ -11,6 +11,12 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Added
 
+- Script API (WarMash-only, experimental): `WmsSetMinimapHeroIcons` shows player heroes on the minimap as small round unit icons with an ally or enemy ring (2026-12-14)
+- Model effect sidecar (WarMash-only, experimental): a root `events` array lets a model flash the screen or shake the camera at set animation times, seen from… (2026-12-14)
+- Model effect sidecar (WarMash-only, experimental): surface field `cel` draws the sun light on lit SD meshes in 2 to 4 hard tones (grey or coloured) (2026-12-14)
+- Model effect sidecar (WarMash-only, experimental): surface fields `uv0Rotation`, `uv0RotationSpeed`, `uv1Rotation` and `uv1RotationSpeed` turn the two textures (2026-12-14)
+- Model effect sidecar (WarMash-only, experimental): `softDistance` now fades translucent surfaces where they meet the ground, cliffs or opaque models, in the… (2026-12-14)
+- Model effect sidecar (WarMash-only, experimental): surface field `glare` and `tracks.glare` are now drawn as bloom (2026-12-13)
 - Model effect sidecar (WarMash-only, experimental): a surface can blend up to 2 screen-fixed textures over its colour (`screenLayers`) (2026-12-13)
 - Script API (WarMash-only, experimental): `WmsFrameFit` (with `WMS_FIT_STRETCH`, `WMS_FIT_CONTAIN`, `WMS_FIT_COVER`) and the `WmsUI` method… (2026-12-13)
 - Script API (WarMash-only, experimental): a map declares a WarMash API level with `ApiLevel=1` in `war3mapWarMash.txt` (2026-12-13)
@@ -277,6 +283,7 @@ User-visible changes to WarMash, newest work under `Unreleased` (WarMash has no 
 
 ### Fixed
 
+- The minimap sidebar buttons now sit centred in the button slots of the stock console (2026-12-14)
 - `war3mapWarMash.txt` keys may have spaces around them (`SimpleDamageSystem = 1` or an indented line was ignored before) (2026-12-13)
 - `UnitAddItemToSlotById` with a negative or very large slot no longer raises an error (2026-12-13)
 - `BlzSetAbilityStringLevelField` on per-level list fields (targets allowed, buffs, effects and others) now replaces the level's whole list instead of only its… (2026-12-12)

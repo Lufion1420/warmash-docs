@@ -135,6 +135,9 @@ Not needed for normal play.
 | `-Dwarmash.noEmitterGlCache=true` | Turns the emitter GL-call cache off. |
 | `-nodistortion` | Draws no sidecar screen distortion; accepted distortion layers stay hidden. |
 | `-noscreencolor` | Draws no sidecar grey or negative spheres. |
+| `-nobloom` | Draws no sidecar glare glow; the saved "Bloom" option stays. |
+| `-nosoft` | Draws sidecar `softDistance` surfaces with hard edges. |
+| `warsmash.ini` `[Bloom]` section | Optional tuning: `Threshold`, `Subtract`, `Luma`, `Intensity`, `LevelWeights`, `Downscale`, `DepthBias`. |
 | `-nobonephysics` | Sidecar bone chains play their keyed animation instead of swinging. |
 | `-qahealthbars on` or `-qahealthbars off` | Overrides "Always show Health Bars" for one run; the saved setting stays. |
 | `-qacamfield <s> <field> <value>` | At game second `s`, sets a camera field (for example `FARZ`); repeatable. |
